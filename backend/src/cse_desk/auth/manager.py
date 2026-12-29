@@ -2,29 +2,34 @@
 
 import json
 import os
-import shutil
 from pathlib import Path
 from typing import Literal
 
+from cse_desk.auth.cli_runner import resolve_cli_executable, run_cli_prompt
 from cse_desk.config import settings
 from cse_desk.models.auth import (
+    AuthMethod,
     AuthStatusResponse,
     ConnectAccountRequest,
     ProviderAccountStatus,
     ProviderId,
     RoutingConfigRequest,
+    VerifyCliResponse,
 )
 
 PROVIDER_MODELS: dict[ProviderId, list[str]] = {
     "claude": [
+        "claude-cli/sonnet",
+        "claude-cli/haiku",
         "anthropic/claude-sonnet-4-5",
         "anthropic/claude-haiku-4-5",
         "anthropic/claude-opus-4-1",
     ],
     "antigravity": [
+        "agy-cli/default",
+        "gemini-cli/default",
         "gemini/gemini-2.5-pro",
         "gemini/gemini-2.5-flash",
-        "gemini/gemini-2.0-flash",
     ],
     "openai": [
         "openai/gpt-4o",
@@ -35,13 +40,21 @@ PROVIDER_MODELS: dict[ProviderId, list[str]] = {
     ],
 }
 
+LOGIN_HINTS: dict[str, str] = {
+    "claude": "Run `claude` in your terminal to complete Claude browser sign-in, then click Test Login.",
+    "agy": "Run `agy` in your terminal to complete Antigravity Google sign-in, then click Test Login.",
+    "gemini": "Run `gemini` in your terminal to complete Google sign-in, then click Test Login.",
+}
+
 
 class AuthManager:
-    """Manages local user-supplied API keys, CLI availability detection, and model routing."""
+    """Manages subscription CLI sessions, user-supplied API keys, and tiered model routing."""
 
     def __init__(self, session_path: Path | None = None) -> None:
         self._session_path = session_path or Path(settings.session_file)
         self._api_keys: dict[str, str] = {}
+        self._auth_methods: dict[str, AuthMethod] = {}
+        self._cli_binaries: dict[str, str] = {}
         self._labels: dict[str, str] = {}
         self._llm_mode: Literal["demo", "live"] = settings.llm_mode
         self._hub_model: str = settings.hub_model
@@ -54,6 +67,8 @@ class AuthManager:
         try:
             data = json.loads(self._session_path.read_text(encoding="utf-8"))
             self._api_keys = dict(data.get("api_keys", {}))
+            self._auth_methods = dict(data.get("auth_methods", {}))
+            self._cli_binaries = dict(data.get("cli_binaries", {}))
             self._labels = dict(data.get("labels", {}))
             if data.get("llm_mode") in ("demo", "live"):
                 self._llm_mode = data["llm_mode"]
@@ -62,12 +77,13 @@ class AuthManager:
             if data.get("specialist_model"):
                 self._specialist_model = str(data["specialist_model"])
         except Exception:
-            # Ignore corrupt local session file cleanly
             pass
 
     def _save_session(self) -> None:
         payload = {
             "api_keys": self._api_keys,
+            "auth_methods": self._auth_methods,
+            "cli_binaries": self._cli_binaries,
             "labels": self._labels,
             "llm_mode": self._llm_mode,
             "hub_model": self._hub_model,
@@ -105,7 +121,12 @@ class AuthManager:
             return "demo"
         if "claude" in lower or lower.startswith("anthropic/"):
             return "claude"
-        if "gemini" in lower or "google" in lower or "antigravity" in lower:
+        if (
+            "gemini" in lower
+            or "google" in lower
+            or "antigravity" in lower
+            or lower.startswith("agy-cli/")
+        ):
             return "antigravity"
         if "gpt" in lower or lower.startswith("openai/"):
             return "openai"
@@ -131,37 +152,90 @@ class AuthManager:
             return "Key configured"
         return f"{key[:4]}…{key[-4:]}"
 
+    def _available_clis(self, provider: ProviderId) -> list[str]:
+        if provider == "claude":
+            return ["claude"] if resolve_cli_executable("claude") else []
+        if provider == "antigravity":
+            found: list[str] = []
+            if resolve_cli_executable("agy"):
+                found.append("agy")
+            if resolve_cli_executable("gemini"):
+                found.append("gemini")
+            return found
+        return []
+
     def get_status(self) -> AuthStatusResponse:
-        claude_cli = shutil.which("claude") is not None
-        agy_cli = shutil.which("agy") is not None
-        gcloud_cli = shutil.which("gcloud") is not None
+        claude_clis = self._available_clis("claude")
+        agy_clis = self._available_clis("antigravity")
 
         claude_key = self.get_api_key("claude")
         agy_key = self.get_api_key("antigravity")
         openai_key = self.get_api_key("openai")
 
+        claude_cli_active = (
+            self._auth_methods.get("claude") == "cli_session" and bool(claude_clis)
+        )
+        agy_cli_active = (
+            self._auth_methods.get("antigravity") == "cli_session"
+            and bool(agy_clis)
+        )
+
+        claude_connected = claude_cli_active or bool(claude_key)
+        agy_connected = agy_cli_active or bool(agy_key)
+
+        claude_bin = self._cli_binaries.get("claude") or (claude_clis[0] if claude_clis else None)
+        agy_bin = self._cli_binaries.get("antigravity") or (agy_clis[0] if agy_clis else None)
+
         providers = [
             ProviderAccountStatus(
                 provider="claude",
                 display_name="Claude (Anthropic)",
-                connected=bool(claude_key),
-                auth_method="api_key" if claude_key else ("cli_session" if claude_cli else "api_key"),
-                cli_detected=claude_cli,
-                cli_name="claude" if claude_cli else None,
+                connected=claude_connected,
+                auth_method="cli_session" if claude_cli_active else "api_key",
+                cli_detected=bool(claude_clis),
+                cli_name=claude_bin,
+                cli_binary=claude_bin if claude_cli_active else None,
+                available_cli_binaries=claude_clis,
                 account_label=self._labels.get("claude")
-                or (self._mask_key(claude_key) if claude_key else ("Claude CLI detected (enter API key for live HTTP)" if claude_cli else "Not connected")),
+                or (
+                    "Connected via Claude Subscription (CLI)"
+                    if claude_cli_active
+                    else (
+                        self._mask_key(claude_key)
+                        if claude_key
+                        else (
+                            "Claude CLI ready — click Sign In with Subscription"
+                            if claude_clis
+                            else "Not connected"
+                        )
+                    )
+                ),
                 available_models=PROVIDER_MODELS["claude"],
                 active_role=self._role_for("claude"),
             ),
             ProviderAccountStatus(
                 provider="antigravity",
                 display_name="Antigravity / Google (Gemini)",
-                connected=bool(agy_key),
-                auth_method="api_key" if agy_key else ("cli_session" if (agy_cli or gcloud_cli) else "api_key"),
-                cli_detected=agy_cli or gcloud_cli,
-                cli_name="agy" if agy_cli else ("gcloud" if gcloud_cli else None),
+                connected=agy_connected,
+                auth_method="cli_session" if agy_cli_active else "api_key",
+                cli_detected=bool(agy_clis),
+                cli_name=agy_bin,
+                cli_binary=agy_bin if agy_cli_active else None,
+                available_cli_binaries=agy_clis,
                 account_label=self._labels.get("antigravity")
-                or (self._mask_key(agy_key) if agy_key else ("Antigravity/Google CLI detected (enter GEMINI_API_KEY)" if (agy_cli or gcloud_cli) else "Not connected")),
+                or (
+                    f"Connected via {'Antigravity' if agy_bin == 'agy' else 'Gemini'} Subscription (`{agy_bin}`)"
+                    if agy_cli_active
+                    else (
+                        self._mask_key(agy_key)
+                        if agy_key
+                        else (
+                            f"Detected CLIs: {', '.join(agy_clis)} — click to use subscription"
+                            if agy_clis
+                            else "Not connected"
+                        )
+                    )
+                ),
                 available_models=PROVIDER_MODELS["antigravity"],
                 active_role=self._role_for("antigravity"),
             ),
@@ -202,8 +276,39 @@ class AuthManager:
             self._save_session()
             return self.get_status()
 
+        if req.auth_method == "cli_session":
+            available = self._available_clis(req.provider)
+            if not available:
+                raise ValueError(
+                    f"No supported CLI found on PATH for {req.provider}. Install the official CLI first."
+                )
+            chosen = req.cli_binary if req.cli_binary in available else available[0]
+            self._auth_methods[req.provider] = "cli_session"
+            self._cli_binaries[req.provider] = chosen
+            self._llm_mode = "live"
+            if req.provider == "claude":
+                self._hub_model = "claude-cli/sonnet"
+                self._specialist_model = "claude-cli/haiku"
+                self._labels["claude"] = req.account_label.strip() or "Claude Subscription (CLI)"
+            elif req.provider == "antigravity":
+                if chosen == "agy":
+                    self._hub_model = "agy-cli/default"
+                    self._specialist_model = "agy-cli/default"
+                    self._labels["antigravity"] = (
+                        req.account_label.strip() or "Antigravity Subscription (`agy`)"
+                    )
+                else:
+                    self._hub_model = "gemini-cli/default"
+                    self._specialist_model = "gemini-cli/default"
+                    self._labels["antigravity"] = (
+                        req.account_label.strip() or "Google Gemini Subscription (`gemini`)"
+                    )
+            self._save_session()
+            return self.get_status()
+
         if req.api_key.strip():
             self._api_keys[req.provider] = req.api_key.strip()
+            self._auth_methods[req.provider] = "api_key"
             env_map = {
                 "claude": "ANTHROPIC_API_KEY",
                 "antigravity": "GEMINI_API_KEY",
@@ -211,7 +316,6 @@ class AuthManager:
             }
             os.environ[env_map[req.provider]] = req.api_key.strip()
             self._llm_mode = "live"
-            # Auto-route to newly connected provider if current models are demo or unconfigured
             if req.provider == "claude":
                 self._hub_model = "anthropic/claude-sonnet-4-5"
                 self._specialist_model = "anthropic/claude-haiku-4-5"
@@ -232,13 +336,16 @@ class AuthManager:
         if provider == "demo":
             return self.get_status()
         self._api_keys.pop(provider, None)
+        self._auth_methods.pop(provider, None)
+        self._cli_binaries.pop(provider, None)
         self._labels.pop(provider, None)
-        # If disconnected provider was active in live mode and no other key remains, fall back to demo
         if self._llm_mode == "live":
             active_hub = self.provider_for_model(self._hub_model)
             active_spec = self.provider_for_model(self._specialist_model)
             if active_hub == provider or active_spec == provider:
-                if not any(self.get_api_key(p) for p in ("claude", "antigravity", "openai")):
+                any_api = any(self.get_api_key(p) for p in ("claude", "antigravity", "openai"))
+                any_cli = bool(self._auth_methods)
+                if not any_api and not any_cli:
                     self._llm_mode = "demo"
         self._save_session()
         return self.get_status()
@@ -252,6 +359,36 @@ class AuthManager:
             self._specialist_model = req.specialist_model
         self._save_session()
         return self.get_status()
+
+    async def verify_cli_session(
+        self, provider: ProviderId, cli_binary: str | None = None
+    ) -> VerifyCliResponse:
+        available = self._available_clis(provider)
+        if not available:
+            return VerifyCliResponse(
+                ok=False,
+                cli_binary=cli_binary or provider,
+                message=f"No CLI binary found for {provider}.",
+            )
+        chosen = cli_binary if cli_binary in available else available[0]
+        ok, stdout, detail = await run_cli_prompt(
+            binary=chosen,
+            prompt="Reply with only: OK",
+            model_hint="haiku" if chosen == "claude" else None,
+            timeout_sec=25,
+        )
+        if ok:
+            return VerifyCliResponse(
+                ok=True,
+                cli_binary=chosen,
+                message=f"Signed in & responsive via `{chosen}` ({stdout[:40]}).",
+            )
+        hint = LOGIN_HINTS.get(chosen, "")
+        return VerifyCliResponse(
+            ok=False,
+            cli_binary=chosen,
+            message=f"`{chosen}` check failed: {detail[:180]}. {hint}".strip(),
+        )
 
 
 auth_manager = AuthManager()

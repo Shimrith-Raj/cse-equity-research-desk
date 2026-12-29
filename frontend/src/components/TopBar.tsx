@@ -1,184 +1,170 @@
 "use client";
 
-import type { AuthStatusResponse, CompanySummary, TokenUsage } from "@/lib/types";
-import { Bug, Cpu, Loader2, Play, ShieldCheck, UserCheck, Zap } from "lucide-react";
+import { signed } from "@/lib/format";
+import type { AuthStatusResponse, CompanySummary, MacroSnapshot } from "@/lib/types";
 
 interface TopBarProps {
   companies: CompanySummary[];
+  /** Price the last run fetched. The company list itself is a saved snapshot. */
+  livePrice: { ticker: string; price: number } | null;
   selectedTicker: string;
   onSelectTicker: (ticker: string) => void;
-  dataMode: "hybrid" | "fixture";
-  onChangeDataMode: (mode: "hybrid" | "fixture") => void;
-  injectError: boolean;
-  onToggleInjectError: () => void;
+  offline: boolean;
+  onChangeOffline: (offline: boolean) => void;
+  plantError: boolean;
+  onChangePlantError: (plant: boolean) => void;
   isRunning: boolean;
   onRun: () => void;
-  tokenUsage: TokenUsage;
   auth: AuthStatusResponse | null;
-  onOpenAuth: () => void;
+  onOpenAccounts: () => void;
 }
 
-export function TopBar({
-  companies,
-  selectedTicker,
-  onSelectTicker,
-  dataMode,
-  onChangeDataMode,
-  injectError,
-  onToggleInjectError,
-  isRunning,
-  onRun,
-  tokenUsage,
-  auth,
-  onOpenAuth,
-}: TopBarProps) {
-  const activeAccountLabel =
-    auth?.llm_mode === "live"
-      ? auth.hub_model.split("/").pop() || "Live Model"
-      : "Demo ($0)";
+function Check({
+  label,
+  hint,
+  checked,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  checked: boolean;
+  disabled: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  return (
+    <label title={hint} className="flex cursor-pointer items-center gap-2 py-2 whitespace-nowrap">
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.checked)}
+        className="size-4 accent-signal"
+      />
+      {label}
+    </label>
+  );
+}
+
+export function TopBar(props: TopBarProps) {
+  const { companies, livePrice, selectedTicker, isRunning, auth } = props;
+  const symbol = selectedTicker.split(".")[0];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-[#070B14]/95 backdrop-blur">
-      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-3">
-        {/* Brand */}
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-400">
-            <Cpu className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-sm font-bold tracking-tight text-slate-100">
-                CSE Equity Research Desk
-              </h1>
-              <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-400">
-                10 AGENTS
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-400">
-              AST Sandbox · Historical-Graph Predictor · Zero-Hallucination Math Audit
-            </p>
-          </div>
-        </div>
-
-        {/* Controls */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* Ticker Selector */}
-          <select
-            value={selectedTicker}
-            onChange={(e) => onSelectTicker(e.target.value)}
-            disabled={isRunning}
-            className="h-9 rounded-lg border border-slate-700 bg-slate-900 px-3 font-mono text-xs font-semibold text-slate-100 outline-none transition hover:border-cyan-500/60 focus:border-cyan-400"
-          >
-            {companies.map((c) => (
-              <option key={c.ticker} value={c.ticker}>
-                {c.ticker} — {c.name.split(" ")[0]} (LKR {c.share_price_lkr.toFixed(2)})
-              </option>
-            ))}
-          </select>
-
-          {/* Data Mode */}
-          <div className="flex h-9 rounded-lg border border-slate-700 bg-slate-900 p-0.5 font-mono text-[11px]">
-            <button
-              type="button"
-              onClick={() => onChangeDataMode("hybrid")}
-              className={`rounded-md px-2.5 transition ${
-                dataMode === "hybrid"
-                  ? "bg-cyan-500/20 text-cyan-300"
-                  : "text-slate-400 hover:text-slate-200"
-              }`}
-            >
-              Live+Hybrid
-            </button>
-            <button
-              type="button"
-              onClick={() => onChangeDataMode("fixture")}
-              className={`rounded-md px-2.5 transition ${
-                dataMode === "fixture"
-                  ? "bg-slate-700 text-slate-100"
-                  : "text-slate-400 hover:text-slate-200"
-              }`}
-            >
-              Fixture
-            </button>
-          </div>
-
-          {/* Inject Error Self-Heal Toggle */}
-          <button
-            type="button"
-            onClick={onToggleInjectError}
-            title="Inject a deliberate numeric error in Attempt 1 to watch the Math Verifier catch and self-heal it"
-            className={`flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-medium transition ${
-              injectError
-                ? "border-amber-500/60 bg-amber-500/15 text-amber-300"
-                : "border-slate-700 bg-slate-900 text-slate-400 hover:border-slate-600 hover:text-slate-200"
-            }`}
-          >
-            <Bug className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Self-Heal Demo</span>
-          </button>
-
-          {/* Token Efficiency Pill */}
-          <div
-            className="hidden h-9 items-center gap-2 rounded-lg border border-emerald-500/25 bg-emerald-500/5 px-3 font-mono text-[11px] lg:flex"
-            title="Live LLM token consumption vs estimated tokens saved by Python sandbox offload"
-          >
-            <Zap className="h-3.5 w-3.5 text-emerald-400" />
-            <span className="tabular-nums font-semibold text-slate-100">
-              {tokenUsage.total_tokens.toLocaleString()} tok
-            </span>
-            <span className="text-slate-600">|</span>
-            <span className="tabular-nums text-emerald-400">
-              -{tokenUsage.tokens_saved_by_sandbox.toLocaleString()} saved
-            </span>
-            <span className="text-slate-600">|</span>
-            <span className="tabular-nums text-cyan-300">
-              ${tokenUsage.estimated_cost_usd.toFixed(4)}
-            </span>
-          </div>
-
-          {/* Accounts Button */}
-          <button
-            type="button"
-            onClick={onOpenAuth}
-            className="flex h-9 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 text-xs font-medium text-slate-200 transition hover:border-cyan-500/60 hover:text-white"
-          >
-            <UserCheck className="h-3.5 w-3.5 text-cyan-400" />
-            <span className="hidden md:inline">{activeAccountLabel}</span>
-            <span className="md:hidden">Accounts</span>
-          </button>
-
-          {/* Run Button */}
-          <button
-            type="button"
-            onClick={onRun}
-            disabled={isRunning}
-            className="flex h-9 items-center gap-2 rounded-lg bg-cyan-500 px-4 text-xs font-bold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isRunning ? (
-              <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                Running Desk...
-              </>
-            ) : (
-              <>
-                <Play className="h-3.5 w-3.5 fill-current" />
-                Run 10-Agent Desk
-              </>
-            )}
-          </button>
-        </div>
+    <header className="on-ink bg-ink text-panel">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2.5 lg:px-6">
+        <h1 className="wide mr-auto text-base font-bold tracking-tight">CSE Research Desk</h1>
+        <Check
+          label="Offline data"
+          hint="Use the saved snapshot instead of asking the exchange for today's price"
+          checked={props.offline}
+          disabled={isRunning}
+          onChange={props.onChangeOffline}
+        />
+        <Check
+          label="Plant a wrong number"
+          hint="Puts a false figure in the first draft so you can watch the Math Verifier catch it"
+          checked={props.plantError}
+          disabled={isRunning}
+          onChange={props.onChangePlantError}
+        />
+        <button
+          type="button"
+          onClick={props.onOpenAccounts}
+          disabled={!auth}
+          className="py-2 underline decoration-panel/40 underline-offset-4 hover:decoration-panel disabled:opacity-50"
+        >
+          {auth?.llm_mode === "live"
+            ? auth.hub_model.startsWith("claude-cli/")
+              ? "Models: Claude sub"
+              : auth.hub_model.startsWith("agy-cli/")
+                ? "Models: Antigravity sub"
+                : auth.hub_model.startsWith("gemini-cli/")
+                  ? "Models: Gemini sub"
+                  : "Models: live"
+            : "Models: demo"}
+        </button>
+        <button
+          type="button"
+          onClick={props.onRun}
+          disabled={isRunning || companies.length === 0}
+          className="min-w-36 rounded-[3px] bg-signal px-5 py-2 font-bold text-ink hover:bg-white active:translate-y-px disabled:bg-mute disabled:text-panel"
+        >
+          {isRunning ? `Researching ${symbol}` : `Research ${symbol}`}
+        </button>
       </div>
 
-      {/* Subtle trust strip */}
-      <div className="flex items-center justify-center gap-4 border-t border-slate-800/60 bg-[#0A101D] py-1 text-[10px] font-mono text-slate-400">
-        <span className="flex items-center gap-1 text-emerald-400">
-          <ShieldCheck className="h-3 w-3" /> 6/10 Agents Run at 0 LLM Tokens (Deterministic / AST Sandbox)
-        </span>
-        <span className="hidden text-slate-600 sm:inline">•</span>
-        <span className="hidden sm:inline">
-          Models Reason · Sandbox Computes · Graph Orchestrates · Verifier Audits
-        </span>
+      <div
+        role="radiogroup"
+        aria-label="Company"
+        className="flex overflow-x-auto border-t border-panel/15 px-2 lg:px-4"
+      >
+        {companies.map((c) => {
+          const on = c.ticker === selectedTicker;
+          const live = livePrice?.ticker === c.ticker ? livePrice.price : null;
+          return (
+            <label
+              key={c.ticker}
+              className={`relative min-w-44 flex-1 cursor-pointer border-b-4 px-2 pt-2 pb-1.5 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-signal ${
+                on ? "border-signal" : "border-transparent hover:border-panel/30"
+              }`}
+            >
+              <input
+                type="radio"
+                name="company"
+                value={c.ticker}
+                checked={on}
+                disabled={isRunning}
+                onChange={() => props.onSelectTicker(c.ticker)}
+                className="sr-only"
+              />
+              <span className="flex items-baseline justify-between gap-3">
+                <span className="font-bold">{c.ticker.split(".")[0]}</span>
+                <span title={live === null ? "Saved price. A run fetches the latest." : "Fetched in the last run"}>
+                  {(live ?? c.share_price_lkr).toFixed(2)}{" "}
+                  <span className="text-panel/70">
+                    {live === null ? `${signed(c.change_pct)}%` : "latest"}
+                  </span>
+                </span>
+              </span>
+              <span className="narrow block truncate text-[13px] text-panel/70">{c.name}</span>
+            </label>
+          );
+        })}
       </div>
     </header>
+  );
+}
+
+export function MacroRow({ macro }: { macro: MacroSnapshot | null }) {
+  if (!macro) return null;
+  const items: Array<[string, string, string?]> = [
+    ["ASPI", macro.aspi_index.toLocaleString("en-US"), `${signed(macro.aspi_ytd_pct)}% this year`],
+    ["S&P SL20", macro.sp_sl20_index.toLocaleString("en-US")],
+    ["Rupees per dollar", macro.lkr_usd.toFixed(2), `${signed(macro.lkr_usd_yoy_pct)}% in a year`],
+    ["Policy rate", `${macro.cbsl_opr_pct.toFixed(2)}%`],
+    ["Prime lending", `${macro.awplr_pct.toFixed(2)}%`],
+    ["1-year T-bill", `${macro.tbill_1y_pct.toFixed(2)}%`],
+    ["Inflation", `${macro.ccpi_inflation_yoy_pct.toFixed(1)}%`],
+    [
+      "Tourists a month",
+      macro.sltda_monthly_arrivals.toLocaleString("en-US"),
+      `${signed(macro.sltda_arrivals_yoy_pct)}% in a year`,
+    ],
+  ];
+  return (
+    <dl
+      title={`${macro.source}, ${macro.as_of}`}
+      className="narrow flex gap-x-7 overflow-x-auto px-4 py-2.5 text-[13px] whitespace-nowrap lg:px-6"
+    >
+      {items.map(([label, value, note]) => (
+        <div key={label} className="flex gap-1.5">
+          <dt className="text-mute">{label}</dt>
+          <dd className="font-semibold">
+            {value} {note && <span className="font-normal text-mute">{note}</span>}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }

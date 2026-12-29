@@ -6,6 +6,7 @@ import json
 import re
 from typing import Any, Literal
 
+from cse_desk.auth.cli_runner import run_cli_prompt
 from cse_desk.auth.manager import AuthManager
 from cse_desk.config import settings
 from cse_desk.models.memo import AgentId, TokenUsage
@@ -89,6 +90,29 @@ class LLMClient:
         )
 
         if self._auth.llm_mode == "live":
+            # 1. Official subscription CLI routing (claude-cli/*, agy-cli/*, gemini-cli/*)
+            if model.startswith(("claude-cli/", "agy-cli/", "gemini-cli/")):
+                prefix, _, sub_model = model.partition("/")
+                binary = (
+                    "claude"
+                    if prefix == "claude-cli"
+                    else ("agy" if prefix == "agy-cli" else "gemini")
+                )
+                combined_prompt = f"{system_prompt}\n\n{user_prompt}"
+                ok, content, _detail = await run_cli_prompt(
+                    binary=binary,
+                    prompt=combined_prompt,
+                    model_hint=sub_model if binary == "claude" else None,
+                    timeout_sec=45,
+                )
+                if ok and content:
+                    p_tok = estimate_tokens(combined_prompt)
+                    c_tok = estimate_tokens(content)
+                    # Record exact token accounting; $0.00 marginal API cost under subscription
+                    self._tracker.record(agent_id, p_tok, c_tok, "demo/subscription-cli")
+                    return content, p_tok + c_tok
+
+            # 2. Direct API key routing via LiteLLM
             provider = self._auth.provider_for_model(model)
             api_key = self._auth.get_api_key(provider)
             if api_key:

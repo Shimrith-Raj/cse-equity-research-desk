@@ -40,7 +40,7 @@ Nine specialist agents converge on **one central Hub Model (`memo_synthesizer`)*
 
 ### Inter-Agent Communication Protocol
 - **Structured Global State + MessageBus**: Agents communicate via compact typed Pydantic payloads (never bloated raw chat histories).
-- Every message is recorded as an `AgentMessage` (`from_agent`, `to_agent`, `kind`, `summary`, `payload_preview`, `tokens_used`, `timestamp`) and broadcast over **SSE** so the localhost UI animates glowing packet dots traversing the live 10-agent network graph.
+- Every message is recorded as an `AgentMessage` (`from_agent`, `to_agent`, `kind`, `summary`, `payload_preview`, `tokens_used`, `timestamp`) and broadcast over **SSE** so the localhost UI draws each handoff between agent lanes on the run board, with replay.
 
 ---
 
@@ -94,7 +94,7 @@ Users can assign separate providers/models to the **Hub Model** (`memo_synthesiz
 ## 7. Localhost Stack & Verification Checklist
 
 - **Backend**: `backend/` (`uv`, Python 3.12+, FastAPI, Uvicorn, Pydantic v2, LiteLLM, Typer, Rich, Pytest, Ruff).
-- **Frontend**: `frontend/` (Next.js 15 App Router, React 19, TypeScript, Tailwind CSS v4, `lucide-react`).
+- **Frontend**: `frontend/` (Next.js 15 App Router, React 19, TypeScript, Tailwind CSS v4).
 - **Verification**:
   - `uv run ruff check src tests`
   - `uv run pytest -v` (AST guard, sandbox execution & timeout, math verifier + self-heal retry, 10-agent pipeline, API/SSE/auth routes)

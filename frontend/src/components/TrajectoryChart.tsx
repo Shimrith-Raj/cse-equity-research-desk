@@ -1,368 +1,277 @@
 "use client";
 
+import { shortDate, signed } from "@/lib/format";
 import type { TrajectorySimulation } from "@/lib/types";
-import { Activity, CheckCircle2, Layers, Sparkles, TrendingUp } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-interface TrajectoryChartProps {
-  trajectory: TrajectorySimulation | null;
-  ticker: string;
+const H = 340;
+const L = 48;
+const R = 118;
+const T = 22;
+const B = 28;
+
+function niceTicks(lo: number, hi: number): number[] {
+  const raw = (hi - lo) / 5;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? raw;
+  const out: number[] = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) out.push(v);
+  return out;
 }
 
-export function TrajectoryChart({ trajectory, ticker }: TrajectoryChartProps) {
-  const [showSamplePaths, setShowSamplePaths] = useState(true);
-  const [showBacktest, setShowBacktest] = useState(true);
+/** Push labels apart so none overlap, keeping their order. */
+function spread<TItem extends { y: number }>(items: TItem[], gap: number): TItem[] {
+  const sorted = [...items].sort((a, b) => a.y - b.y).map((i) => ({ ...i }));
+  for (let i = 1; i < sorted.length; i++) sorted[i].y = Math.max(sorted[i].y, sorted[i - 1].y + gap);
+  return sorted;
+}
 
-  const chart = useMemo(() => {
-    if (!trajectory) return null;
-    const histPrices = trajectory.historical_prices;
-    const fDates = trajectory.forecast_dates;
-    const hLen = histPrices.length;
-    const fLen = fDates.length;
-    const totalPoints = hLen + fLen - 1;
+export function TrajectoryChart({ trajectory: t }: { trajectory: TrajectorySimulation }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(900);
+  const [paths, setPaths] = useState(false);
+  const [test, setTest] = useState(true);
+  const [at, setAt] = useState<number | null>(null);
 
-    const allVals: number[] = [
-      ...histPrices,
-      ...trajectory.p10,
-      ...trajectory.p90,
-      trajectory.target_price_lkr,
-      trajectory.support_level,
-      trajectory.resistance_level,
-      ...trajectory.backtest_predicted,
-    ];
-    const minVal = Math.min(...allVals) * 0.96;
-    const maxVal = Math.max(...allVals) * 1.04;
-    const span = Math.max(0.01, maxVal - minVal);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setWidth(Math.max(320, e.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
-    const W = 860;
-    const H = 310;
-    const PAD_L = 56;
-    const PAD_R = 18;
-    const PAD_T = 20;
-    const PAD_B = 28;
-    const plotW = W - PAD_L - PAD_R;
-    const plotH = H - PAD_T - PAD_B;
-
-    const xAt = (idx: number) => PAD_L + (idx / Math.max(1, totalPoints - 1)) * plotW;
-    const yAt = (val: number) => PAD_T + (1 - (val - minVal) / span) * plotH;
-
-    const linePath = (vals: number[], offsetIdx = 0) =>
-      vals.map((v, i) => `${i === 0 ? "M" : "L"} ${xAt(offsetIdx + i).toFixed(1)} ${yAt(v).toFixed(1)}`).join(" ");
-
-    const areaPath = (upper: number[], lower: number[], offsetIdx: number) => {
-      const top = upper.map((v, i) => `${i === 0 ? "M" : "L"} ${xAt(offsetIdx + i).toFixed(1)} ${yAt(v).toFixed(1)}`);
-      const bot = lower
-        .map((v, i) => ({ x: xAt(offsetIdx + i), y: yAt(v) }))
+  const g = useMemo(() => {
+    const split = t.historical_prices.length - 1;
+    const n = split + t.forecast_dates.length;
+    const all = [...t.historical_prices, ...t.p10, ...t.p90, ...t.backtest_predicted, t.target_price_lkr];
+    const lo = Math.min(...all) * 0.985;
+    const hi = Math.max(...all) * 1.015;
+    const x = (i: number) => L + (i / Math.max(1, n - 1)) * (width - L - R);
+    const y = (v: number) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+    const line = (vals: number[], from: number) =>
+      vals.map((v, i) => `${i ? "L" : "M"}${x(from + i).toFixed(1)} ${y(v).toFixed(1)}`).join("");
+    const band = (up: number[], down: number[]) =>
+      `${line(up, split)}${down
+        .map((v, i) => `L${x(split + i).toFixed(1)} ${y(v).toFixed(1)}`)
         .reverse()
-        .map((pt) => `L ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`);
-      return `${top.join(" ")} ${bot.join(" ")} Z`;
-    };
+        .join("")}Z`;
+    return { split, n, x, y, line, band, ticks: niceTicks(lo, hi) };
+  }, [t, width]);
 
-    const splitIdx = hLen - 1;
-    const btStartIdx = Math.max(0, hLen - trajectory.backtest_predicted.length);
-
-    const yTicks = Array.from({ length: 5 }, (_, i) => minVal + (span * i) / 4);
-
-    return {
-      W,
-      H,
-      PAD_L,
-      PAD_R,
-      PAD_T,
-      PAD_B,
-      plotW,
-      splitX: xAt(splitIdx),
-      yTicks,
-      yAt,
-      histPath: linePath(histPrices, 0),
-      btPath: linePath(trajectory.backtest_predicted, btStartIdx),
-      coneOuter: areaPath(trajectory.p90, trajectory.p10, splitIdx),
-      coneInner: areaPath(trajectory.p75, trajectory.p25, splitIdx),
-      bullPath: linePath(trajectory.bull, splitIdx),
-      basePath: linePath(trajectory.base, splitIdx),
-      bearPath: linePath(trajectory.bear, splitIdx),
-      samplePaths: trajectory.sample_paths.map((sp) => linePath(sp, splitIdx)),
-      histEndDate: trajectory.historical_dates[hLen - 1] || "",
-      histStartDate: trajectory.historical_dates[0] || "",
-      forecastEndDate: fDates[fLen - 1] || "",
-    };
-  }, [trajectory]);
-
-  if (!trajectory || !chart) {
-    return (
-      <section className="rounded-2xl border border-slate-800/90 bg-[#0C1220] p-6">
-        <div className="flex items-center gap-2 text-sm font-bold text-slate-100">
-          <TrendingUp className="h-4 w-4 text-cyan-400" />
-          Historical-Graph-Trained Trajectory Simulator
-        </div>
-        <p className="mt-2 text-xs text-slate-400">
-          Run the 10-agent desk to train AR(1) + EWMA + Markov regime parameters on {ticker}&apos;s trading graph and project 500 Monte Carlo paths.
-        </p>
-      </section>
-    );
-  }
-
-  const maxAbsImpact = Math.max(
-    1,
-    ...trajectory.feature_contributions.map((f) => Math.abs(f.impact_pct))
+  const last = t.forecast_dates.length - 1;
+  const ends = spread(
+    [
+      { name: "Bull", v: t.bull[last], y: g.y(t.bull[last]) },
+      { name: "Median", v: t.p50[last], y: g.y(t.p50[last]) },
+      { name: "Bear", v: t.bear[last], y: g.y(t.bear[last]) },
+    ],
+    17,
   );
 
+  const hoverF = at !== null && at >= g.split ? at - g.split : null;
+  const hoverDate = at === null ? "" : hoverF !== null ? t.forecast_dates[hoverF] : t.historical_dates[at];
+  const backtestFrom = g.split - t.backtest_predicted.length + 1;
+  const maxImpact = Math.max(0.01, ...t.feature_contributions.map((f) => Math.abs(f.impact_pct)));
+
+  const lastClose = t.historical_prices[g.split];
+  const priceGap = Math.abs(t.current_price_lkr / lastClose - 1) > 0.05;
+
+  const facts: Array<[string, string]> = [
+    ["Average miss on held-back days", `${t.backtest_mape_pct.toFixed(2)}%`],
+    ["Direction called right", `${t.backtest_directional_acc_pct.toFixed(0)}%`],
+    ["Paths ending above today", `${t.prob_above_current_pct.toFixed(0)}%`],
+    ["Paths reaching the target", `${t.prob_hit_target_pct.toFixed(0)}%`],
+    ["Yearly volatility", `${t.annualized_vol_pct.toFixed(1)}%`],
+    ["95% value at risk", `${Math.abs(t.var_95_pct).toFixed(2)}%`],
+    ["Support", t.support_level.toFixed(2)],
+    ["Resistance", t.resistance_level.toFixed(2)],
+  ];
+
   return (
-    <section className="rounded-2xl border border-slate-800/90 bg-[#0C1220] p-4 shadow-xl">
-      {/* Header */}
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="flex items-center gap-2 text-sm font-bold text-slate-100">
-              <TrendingUp className="h-4 w-4 text-cyan-400" />
-              Price Trajectory Forecast — {ticker}
-            </h2>
-            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
-              {trajectory.data_source_label}
-            </span>
-            <span className="rounded-full border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 font-mono text-[10px] text-violet-300">
-              Trained on {trajectory.training_samples} sessions
-            </span>
-          </div>
-          <p className="mt-1 font-mono text-[10.5px] text-slate-400">
-            {trajectory.equation_summary}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 font-mono text-[10.5px]">
-          <button
-            type="button"
-            onClick={() => setShowSamplePaths((v) => !v)}
-            className={`rounded-lg border px-2.5 py-1 transition ${
-              showSamplePaths
-                ? "border-cyan-500/50 bg-cyan-500/15 text-cyan-300"
-                : "border-slate-700 bg-slate-900 text-slate-400"
-            }`}
-          >
-            <Layers className="mr-1 inline h-3 w-3" />
-            Sample Paths (12/500)
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowBacktest((v) => !v)}
-            className={`rounded-lg border px-2.5 py-1 transition ${
-              showBacktest
-                ? "border-amber-500/50 bg-amber-500/15 text-amber-300"
-                : "border-slate-700 bg-slate-900 text-slate-400"
-            }`}
-          >
-            <Activity className="mr-1 inline h-3 w-3" />
-            Backtest Fit
-          </button>
-        </div>
+    <div>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+        <h3 className="mr-auto text-base font-bold">Price and 90-day forecast, LKR</h3>
+        <label className="flex cursor-pointer items-center gap-2 py-1">
+          <input type="checkbox" checked={test} onChange={(e) => setTest(e.target.checked)} className="size-4 accent-ink" />
+          <svg width="22" height="4" aria-hidden><line x2="22" y1="2" y2="2" strokeWidth="2" strokeDasharray="4 3" className="stroke-fault" /></svg>
+          Model&apos;s guess on held-back days
+        </label>
+        <label className="flex cursor-pointer items-center gap-2 py-1">
+          <input type="checkbox" checked={paths} onChange={(e) => setPaths(e.target.checked)} className="size-4 accent-ink" />
+          {t.sample_paths.length} of {t.paths_simulated} simulated paths
+        </label>
       </div>
 
-      {/* KPI Strip */}
-      <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-        {[
-          { label: "90D BULL (P85)", val: `LKR ${trajectory.bull[trajectory.bull.length - 1].toFixed(2)}`, color: "text-emerald-400" },
-          { label: "90D BASE (P50)", val: `LKR ${trajectory.base[trajectory.base.length - 1].toFixed(2)}`, color: "text-cyan-300" },
-          { label: "90D BEAR (P15)", val: `LKR ${trajectory.bear[trajectory.bear.length - 1].toFixed(2)}`, color: "text-rose-400" },
-          { label: "BACKTEST MAPE", val: `${trajectory.backtest_mape_pct.toFixed(2)}%`, color: "text-amber-300" },
-          { label: "DIR. ACCURACY", val: `${trajectory.backtest_directional_acc_pct.toFixed(1)}%`, color: "text-emerald-300" },
-          { label: "95% VaR (90D)", val: `-${trajectory.var_95_pct.toFixed(2)}%`, color: "text-rose-300" },
-        ].map((k) => (
-          <div
-            key={k.label}
-            className="rounded-lg border border-slate-800 bg-[#070B14] px-3 py-2 font-mono"
-          >
-            <div className="text-[9.5px] text-slate-500">{k.label}</div>
-            <div className={`mt-0.5 tabular-nums text-xs font-bold ${k.color}`}>{k.val}</div>
-          </div>
-        ))}
-      </div>
-
-      {/* Interactive SVG Fan Chart */}
-      <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#070B14] p-2">
-        <svg viewBox={`0 0 ${chart.W} ${chart.H}`} className="h-[290px] w-full sm:h-[320px]">
-          <defs>
-            <linearGradient id="coneOuterGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.16" />
-              <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.04" />
-            </linearGradient>
-            <linearGradient id="coneInnerGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.08" />
-            </linearGradient>
-          </defs>
-
-          {/* Horizontal gridlines & Y ticks */}
-          {chart.yTicks.map((tv) => (
-            <g key={tv}>
-              <line
-                x1={chart.PAD_L}
-                y1={chart.yAt(tv)}
-                x2={chart.W - chart.PAD_R}
-                y2={chart.yAt(tv)}
-                stroke="#1e293b"
-                strokeWidth="0.7"
-              />
-              <text
-                x={chart.PAD_L - 8}
-                y={chart.yAt(tv) + 3}
-                textAnchor="end"
-                fill="#64748b"
-                fontSize="9.5"
-                fontFamily="var(--font-mono), monospace"
-              >
-                {tv.toFixed(1)}
+      <div ref={box} className="relative mt-3">
+        <svg
+          width={width}
+          height={H}
+          className="block"
+          role="img"
+          aria-label={`Price history to ${t.current_price_lkr.toFixed(2)} rupees, then a forecast range ending between ${t.p10[last]} and ${t.p90[last]}`}
+          onPointerMove={(e) => {
+            const px = e.clientX - e.currentTarget.getBoundingClientRect().left;
+            const i = Math.round(((px - L) / (width - L - R)) * (g.n - 1));
+            setAt(i >= 0 && i < g.n ? i : null);
+          }}
+          onPointerLeave={() => setAt(null)}
+        >
+          {g.ticks.map((v) => (
+            <g key={v}>
+              <line x1={L} x2={width - R} y1={g.y(v)} y2={g.y(v)} className="stroke-rule/60" />
+              <text x={L - 8} y={g.y(v) + 4} textAnchor="end" className="fill-mute text-xs">
+                {v.toFixed(1)}
               </text>
             </g>
           ))}
 
-          {/* Target Price & Support/Resistance */}
-          <line
-            x1={chart.splitX}
-            y1={chart.yAt(trajectory.target_price_lkr)}
-            x2={chart.W - chart.PAD_R}
-            y2={chart.yAt(trajectory.target_price_lkr)}
-            stroke="#34d399"
-            strokeWidth="1"
-            strokeDasharray="4 4"
-            opacity="0.7"
-          />
-          <text
-            x={chart.W - chart.PAD_R - 4}
-            y={chart.yAt(trajectory.target_price_lkr) - 5}
-            textAnchor="end"
-            fill="#34d399"
-            fontSize="9"
-            fontFamily="var(--font-mono), monospace"
-          >
-            12M Target {trajectory.target_price_lkr.toFixed(2)}
-          </text>
-
-          {/* Today divider */}
-          <line
-            x1={chart.splitX}
-            y1={chart.PAD_T}
-            x2={chart.splitX}
-            y2={chart.H - chart.PAD_B}
-            stroke="#475569"
-            strokeWidth="1"
-            strokeDasharray="3 3"
-          />
-          <text
-            x={chart.splitX}
-            y={chart.PAD_T - 6}
-            textAnchor="middle"
-            fill="#94a3b8"
-            fontSize="9"
-            fontFamily="var(--font-mono), monospace"
-          >
-            NOW ({trajectory.current_price_lkr.toFixed(2)})
-          </text>
-
-          {/* Fan Cones */}
-          <path d={chart.coneOuter} fill="url(#coneOuterGrad)" />
-          <path d={chart.coneInner} fill="url(#coneInnerGrad)" />
-
-          {/* Sample Paths (12/500) */}
-          {showSamplePaths &&
-            chart.samplePaths.map((sp, idx) => (
-              <path
-                key={idx}
-                d={sp}
-                fill="none"
-                stroke="#38bdf8"
-                strokeWidth="0.9"
-                opacity="0.24"
-              />
+          <path d={g.band(t.p90, t.p10)} className="fill-forecast/12" />
+          <path d={g.band(t.p75, t.p25)} className="fill-forecast/18" />
+          {paths &&
+            t.sample_paths.map((p, i) => (
+              <path key={i} d={g.line(p, g.split)} fill="none" strokeWidth={1} className="stroke-forecast/35" />
             ))}
-
-          {/* Forecast Curves */}
-          <path d={chart.bullPath} fill="none" stroke="#10b981" strokeWidth="1.8" strokeDasharray="5 3" />
-          <path d={chart.bearPath} fill="none" stroke="#f43f5e" strokeWidth="1.8" strokeDasharray="5 3" />
-          <path d={chart.basePath} fill="none" stroke="#22d3ee" strokeWidth="2.4" />
-
-          {/* Realized Historical Trading Graph */}
-          <path d={chart.histPath} fill="none" stroke="#f8fafc" strokeWidth="2.2" />
-
-          {/* Holdout Backtest Overlay */}
-          {showBacktest && chart.btPath && (
-            <path d={chart.btPath} fill="none" stroke="#fbbf24" strokeWidth="1.8" strokeDasharray="3 2" />
+          <path d={g.line(t.p50, g.split)} fill="none" strokeWidth={2} className="stroke-forecast" />
+          <path d={g.line(t.historical_prices, 0)} fill="none" strokeWidth={2} strokeLinejoin="round" className="stroke-ink" />
+          {test && (
+            <path d={g.line(t.backtest_predicted, backtestFrom)} fill="none" strokeWidth={2} strokeDasharray="4 3" className="stroke-fault" />
           )}
 
-          {/* X-axis labels */}
-          <text x={chart.PAD_L} y={chart.H - 8} fill="#64748b" fontSize="9.5" fontFamily="var(--font-mono), monospace">
-            {chart.histStartDate}
+          <line x1={L} x2={width - R} y1={g.y(t.target_price_lkr)} y2={g.y(t.target_price_lkr)} strokeDasharray="2 4" className="stroke-ink" />
+          <text x={L + 4} y={g.y(t.target_price_lkr) - 6} className="fill-ink text-xs font-semibold">
+            12-month target {t.target_price_lkr.toFixed(2)}
           </text>
-          <text x={chart.splitX} y={chart.H - 8} textAnchor="middle" fill="#94a3b8" fontSize="9.5" fontFamily="var(--font-mono), monospace">
-            {chart.histEndDate}
+          <line x1={g.x(g.split)} x2={g.x(g.split)} y1={T} y2={H - B} className="stroke-ink" />
+          <text x={g.x(g.split)} y={T - 8} textAnchor="middle" className="fill-ink text-xs font-semibold">
+            Today {t.current_price_lkr.toFixed(2)}
           </text>
-          <text x={chart.W - chart.PAD_R} y={chart.H - 8} textAnchor="end" fill="#64748b" fontSize="9.5" fontFamily="var(--font-mono), monospace">
-            {chart.forecastEndDate} (+90D)
-          </text>
+
+          {ends.map((e) => (
+            <text key={e.name} x={width - R + 10} y={e.y + 4} className="fill-ink text-[13px]">
+              {e.name} <tspan className="font-bold">{e.v.toFixed(2)}</tspan>
+            </text>
+          ))}
+
+          {[
+            { i: 0, d: t.historical_dates[0], a: "start" as const },
+            { i: g.split, d: t.historical_dates[g.split], a: "middle" as const },
+            { i: g.n - 1, d: t.forecast_dates[last], a: "end" as const },
+          ].map((l) => (
+            <text key={l.i} x={g.x(l.i)} y={H - 8} textAnchor={l.a} className="fill-mute text-xs">
+              {shortDate(l.d)}
+            </text>
+          ))}
+
+          {at !== null && <line x1={g.x(at)} x2={g.x(at)} y1={T} y2={H - B} className="stroke-mute" strokeDasharray="2 2" />}
         </svg>
+
+        {at !== null && (
+          <div
+            className="pointer-events-none absolute top-8 rounded-[3px] bg-ink px-3 py-2 text-[13px] text-panel"
+            style={g.x(at) > width / 2 ? { right: width - g.x(at) + 10 } : { left: g.x(at) + 10 }}
+          >
+            <span className="block">{shortDate(hoverDate)}</span>
+            {hoverF !== null ? (
+              <>
+                <strong className="block">Median {t.p50[hoverF].toFixed(2)}</strong>
+                8 in 10 paths: {t.p10[hoverF].toFixed(2)} to {t.p90[hoverF].toFixed(2)}
+              </>
+            ) : (
+              <>
+                <strong className="block">Close {t.historical_prices[at].toFixed(2)}</strong>
+                {test && at >= backtestFrom && `Guess ${t.backtest_predicted[at - backtestFrom].toFixed(2)}`}
+              </>
+            )}
+          </div>
+        )}
       </div>
+      <p className="text-[13px] text-mute">
+        Dark band: the middle half of paths. Light band: 8 in 10 paths. Trained on {t.training_samples} daily moves.
+      </p>
 
-      {/* How the Model Predicts Panel */}
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        {/* 5-step pipeline breakdown */}
-        <div className="rounded-xl border border-slate-800 bg-[#070B14] p-3.5">
-          <div className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-slate-200">
-            <Sparkles className="h-3.5 w-3.5 text-cyan-400" />
-            How the Model Predicts (Live Pipeline)
-          </div>
-          <div className="space-y-2">
-            {trajectory.training_steps.map((s) => (
-              <div key={s.step} className="flex items-start gap-2 text-[11px]">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                <div>
-                  <span className="font-semibold text-slate-200">{s.step}:</span>{" "}
-                  <span className="font-mono text-[10.5px] text-slate-400">{s.detail}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+      {priceGap && (
+        <p className="mt-3 max-w-[75ch] border-l-4 border-fault pl-3 font-medium">
+          The history here ends at {lastClose.toFixed(2)}, but today&apos;s price is {t.current_price_lkr.toFixed(2)}.
+          The model learned from prices that may be out of date, so treat this forecast with care.
+        </p>
+      )}
 
-        {/* Signal attribution bars */}
-        <div className="rounded-xl border border-slate-800 bg-[#070B14] p-3.5">
-          <div className="mb-2.5 flex items-center justify-between text-xs font-bold text-slate-200">
-            <span>Annualized Drift Attribution</span>
-            <span className="font-mono text-[10px] text-cyan-300">
-              Blended: {trajectory.annualized_drift_pct >= 0 ? "+" : ""}
-              {trajectory.annualized_drift_pct.toFixed(2)}% / yr
-            </span>
-          </div>
-          <div className="space-y-2.5">
-            {trajectory.feature_contributions.map((fc) => {
-              const pct = Math.min(100, (Math.abs(fc.impact_pct) / maxAbsImpact) * 100);
-              const pos = fc.impact_pct >= 0;
+      <div className="mt-8 grid gap-x-12 gap-y-8 lg:grid-cols-3">
+        <dl>
+          {facts.map(([k, v]) => (
+            <div key={k} className="flex justify-between gap-4 border-t border-rule py-1.5">
+              <dt>{k}</dt>
+              <dd className="font-semibold">{v}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div>
+          <h4 className="font-bold">
+            What moves the forecast: {signed(t.annualized_drift_pct)}% a year
+          </h4>
+          <ul className="mt-2 space-y-3">
+            {t.feature_contributions.map((f) => {
+              const w = (Math.abs(f.impact_pct) / maxImpact) * 50;
               return (
-                <div key={fc.name}>
-                  <div className="mb-1 flex items-center justify-between text-[11px]">
-                    <span className="text-slate-300">
-                      {fc.name}{" "}
-                      <span className="font-mono text-[9.5px] text-slate-500">({fc.detail})</span>
-                    </span>
+                <li key={f.name}>
+                  <span className="flex justify-between gap-3">
+                    <span title={f.detail}>{f.name}</span>
+                    <span className="font-semibold">{signed(f.impact_pct, 2)}%</span>
+                  </span>
+                  <span className="relative mt-1 block h-2 bg-well">
                     <span
-                      className={`tabular-nums font-mono font-semibold ${
-                        pos ? "text-emerald-400" : "text-rose-400"
-                      }`}
-                    >
-                      {pos ? "+" : ""}
-                      {fc.impact_pct.toFixed(2)}%
-                    </span>
-                  </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
-                    <div
-                      className={`h-full rounded-full ${pos ? "bg-emerald-500/80" : "bg-rose-500/80"}`}
-                      style={{ width: `${pct}%` }}
+                      className={`absolute inset-y-0 ${f.impact_pct >= 0 ? "bg-forecast" : "bg-fault"}`}
+                      style={f.impact_pct >= 0 ? { left: "50%", width: `${w}%` } : { right: "50%", width: `${w}%` }}
                     />
-                  </div>
-                </div>
+                    <span className="absolute inset-y-0 left-1/2 w-px bg-ink" />
+                  </span>
+                </li>
               );
             })}
-          </div>
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="font-bold">How it was built</h4>
+          <ol className="mt-2 space-y-2">
+            {t.training_steps.map((s) => (
+              <li key={s.step}>
+                <span className="font-medium">{s.step}</span>
+                <span className="block text-[13px] text-mute wrap-anywhere">{s.detail}</span>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
-    </section>
+
+      <details className="mt-6">
+        <summary className="py-2 font-medium">Forecast as a table</summary>
+        <div className="overflow-x-auto">
+          <table className="w-full max-w-3xl text-right">
+            <thead className="text-mute">
+              <tr>
+                {["Date", "Low (P10)", "P25", "Median", "P75", "High (P90)"].map((h) => (
+                  <th key={h} className="py-1.5 pl-4 font-medium first:pl-0 first:text-left">{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {t.forecast_dates.map((d, i) =>
+                i % 10 === 0 || i === last ? (
+                  <tr key={d} className="border-t border-rule">
+                    <td className="py-1 text-left">{shortDate(d)}</td>
+                    {[t.p10, t.p25, t.p50, t.p75, t.p90].map((s, j) => (
+                      <td key={j} className="pl-4">{s[i].toFixed(2)}</td>
+                    ))}
+                  </tr>
+                ) : null,
+              )}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </div>
   );
 }

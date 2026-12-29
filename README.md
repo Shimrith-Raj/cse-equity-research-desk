@@ -86,7 +86,7 @@ uv run cse-desk analyze JKH.N0000 --out jkh_memo.md
 
 ## Live Accounts & Configuration
 
-Copy `.env.example` to `.env` or connect directly inside the dashboard's **Accounts** modal:
+Copy `.env.example` to `.env` or connect directly inside the dashboard's **Models** panel (top right):
 - `CSE_DESK_LLM_MODE=demo|live`
 - `CSE_DESK_HUB_MODEL=gemini/gemini-2.5-pro` (or `claude-sonnet-4-5`, `gpt-4o`)
 - `CSE_DESK_SPECIALIST_MODEL=gemini/gemini-2.5-flash` (or `claude-haiku-4-5`)

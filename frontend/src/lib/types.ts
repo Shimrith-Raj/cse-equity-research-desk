@@ -281,9 +281,17 @@ export interface ProviderAccountStatus {
   auth_method: "api_key" | "cli_session" | "oauth" | "local";
   cli_detected: boolean;
   cli_name: string | null;
+  cli_binary: string | null;
+  available_cli_binaries: string[];
   account_label: string;
   available_models: string[];
   active_role: "hub" | "specialist" | "both" | "none";
+}
+
+export interface VerifyCliResponse {
+  ok: boolean;
+  cli_binary: string;
+  message: string;
 }
 
 export interface AuthStatusResponse {

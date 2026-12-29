@@ -5,6 +5,7 @@ import type {
   PipelineEvent,
   ProviderId,
   RunResult,
+  VerifyCliResponse,
 } from "./types";
 
 export const API_BASE =
@@ -30,17 +31,41 @@ export async function fetchAuthStatus(): Promise<AuthStatusResponse> {
   return res.json();
 }
 
-export async function connectAccount(
-  provider: ProviderId,
-  apiKey: string,
-  accountLabel = ""
-): Promise<AuthStatusResponse> {
+export async function connectAccount(params: {
+  provider: ProviderId;
+  auth_method?: "api_key" | "cli_session" | "local";
+  cli_binary?: string;
+  api_key?: string;
+  account_label?: string;
+}): Promise<AuthStatusResponse> {
   const res = await fetch(`${API_BASE}/api/auth/connect`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ provider, api_key: apiKey, account_label: accountLabel }),
+    body: JSON.stringify({
+      provider: params.provider,
+      auth_method: params.auth_method || "api_key",
+      cli_binary: params.cli_binary || null,
+      api_key: params.api_key || "",
+      account_label: params.account_label || "",
+    }),
   });
-  if (!res.ok) throw new Error(`Failed to connect account (${res.status})`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: `HTTP ${res.status}` }));
+    throw new Error(err.detail || `Failed to connect account (${res.status})`);
+  }
+  return res.json();
+}
+
+export async function verifyCliSession(
+  provider: ProviderId,
+  cliBinary?: string
+): Promise<VerifyCliResponse> {
+  const res = await fetch(`${API_BASE}/api/auth/verify-cli`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ provider, cli_binary: cliBinary || null }),
+  });
+  if (!res.ok) throw new Error(`CLI check failed (${res.status})`);
   return res.json();
 }
 

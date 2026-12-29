@@ -1,113 +1,58 @@
 "use client";
 
-import type { ComputedMetric, SandboxArtifact } from "@/lib/types";
-import { CheckCircle2, Code2, ShieldCheck, Terminal } from "lucide-react";
+import { AGENT_BY_ID } from "@/lib/agents";
+import { duration } from "@/lib/format";
+import type { SandboxArtifact } from "@/lib/types";
 import { useState } from "react";
 
-interface SandboxViewerProps {
-  artifacts: SandboxArtifact[];
-  metrics: ComputedMetric[];
+function pretty(out: string) {
+  try {
+    return JSON.stringify(JSON.parse(out), null, 2);
+  } catch {
+    return out;
+  }
 }
 
-export function SandboxViewer({ artifacts, metrics }: SandboxViewerProps) {
-  const [activeIdx, setActiveIdx] = useState(0);
-  const current = artifacts[activeIdx] || artifacts[0] || null;
-
-  const keyMetricIds = [
-    "METRIC_ROE",
-    "METRIC_PE",
-    "METRIC_PB",
-    "METRIC_DE",
-    "METRIC_NET_MARGIN",
-    "METRIC_REV_YOY",
-  ];
-  const heroMetrics = metrics.filter((m) => keyMetricIds.includes(m.metric_id));
+export function SandboxViewer({ artifacts }: { artifacts: SandboxArtifact[] }) {
+  const [index, setIndex] = useState(0);
+  const a = artifacts[Math.min(index, artifacts.length - 1)];
+  if (!a) return null;
 
   return (
-    <section className="rounded-2xl border border-slate-800/90 bg-[#0C1220] p-4 shadow-xl">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="flex items-center gap-2 text-sm font-bold text-slate-100">
-            <Code2 className="h-4 w-4 text-violet-400" />
-            AST-Guarded Python Code Sandbox
-          </h2>
-          <p className="text-[11px] text-slate-400">
-            Every ratio, DCF value, and forecast path is executed in an isolated subprocess (0 LLM tokens).
-          </p>
-        </div>
-        {current && (
-          <span className="flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] text-emerald-300">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            AST Guard Verified · {current.backend} · {current.duration_ms.toFixed(0)} ms
-          </span>
-        )}
+    <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
+      <div role="group" aria-label="Scripts">
+        {artifacts.map((s, i) => (
+          <button
+            key={`${s.agent_id}-${i}`}
+            type="button"
+            aria-pressed={s === a}
+            onClick={() => setIndex(i)}
+            className={`block w-full border-t border-rule px-3 py-2.5 text-left ${
+              s === a ? "bg-ink text-panel" : "hover:bg-well"
+            }`}
+          >
+            <span className="block font-bold">{AGENT_BY_ID[s.agent_id].name}</span>
+            <span className="block text-[13px]">
+              {s.success ? "Ran in" : "Failed after"} {duration(s.duration_ms)}
+            </span>
+          </button>
+        ))}
       </div>
 
-      {/* Verified Ratio KPI Cards */}
-      {heroMetrics.length > 0 && (
-        <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-          {heroMetrics.map((m) => (
-            <div
-              key={m.metric_id}
-              className="rounded-lg border border-slate-800 bg-[#070B14] px-3 py-2"
-              title={`Formula: ${m.formula}`}
-            >
-              <div className="font-mono text-[9.5px] uppercase text-slate-500">{m.metric_id.replace("METRIC_", "")}</div>
-              <div className="mt-0.5 tabular-nums font-mono text-sm font-bold text-slate-100">
-                {m.value.toFixed(2)}
-                <span className="ml-0.5 text-[10px] font-normal text-cyan-400">{m.unit}</span>
-              </div>
-              <div className="truncate text-[9.5px] text-slate-500">{m.formula}</div>
-            </div>
-          ))}
+      <div className="min-w-0">
+        <h3 className="text-base font-bold">{a.title}</h3>
+        <p className="text-mute">
+          {a.ast_verified ? "Passed the safety scan before running" : "Blocked by the safety scan"}. Sandbox: {a.backend}.
+        </p>
+        <div className="mt-3 grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <pre tabIndex={0} aria-label="Script" className="max-h-[460px] overflow-auto rounded-[3px] bg-ink p-4 font-code text-[12.5px] leading-relaxed text-panel">
+            {a.code}
+          </pre>
+          <pre tabIndex={0} aria-label="Output" className="max-h-[460px] overflow-auto rounded-[3px] border border-rule bg-white p-4 font-code text-[12.5px] leading-relaxed">
+            {a.success ? pretty(a.stdout) : a.stderr || "No output"}
+          </pre>
         </div>
-      )}
-
-      {artifacts.length === 0 ? (
-        <div className="rounded-xl border border-slate-800 bg-[#070B14] p-6 text-center text-xs text-slate-500">
-          No sandbox scripts executed yet. Click &ldquo;Run 10-Agent Desk&rdquo; to inspect live Python execution.
-        </div>
-      ) : (
-        <>
-          {/* Script Tabs */}
-          <div className="mb-2 flex flex-wrap gap-1.5">
-            {artifacts.map((art, idx) => (
-              <button
-                key={art.agent_id + art.title}
-                type="button"
-                onClick={() => setActiveIdx(idx)}
-                className={`rounded-lg border px-2.5 py-1 font-mono text-[10.5px] transition ${
-                  idx === activeIdx
-                    ? "border-violet-500/50 bg-violet-500/15 text-violet-200"
-                    : "border-slate-800 bg-[#070B14] text-slate-400 hover:text-slate-200"
-                }`}
-              >
-                <CheckCircle2 className="mr-1 inline h-3 w-3 text-emerald-400" />
-                {art.agent_id.replace("_", " ")}
-              </button>
-            ))}
-          </div>
-
-          {current && (
-            <div className="grid gap-3 lg:grid-cols-[1fr_280px]">
-              <div className="max-h-[280px] overflow-auto rounded-xl border border-slate-800 bg-[#05080F] p-3">
-                <pre className="font-mono text-[10.5px] leading-relaxed text-slate-300">
-                  <code>{current.code}</code>
-                </pre>
-              </div>
-              <div className="flex flex-col rounded-xl border border-slate-800 bg-[#05080F] p-3">
-                <div className="mb-2 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase text-emerald-400">
-                  <Terminal className="h-3.5 w-3.5" />
-                  Sandbox stdout
-                </div>
-                <pre className="max-h-[220px] flex-1 overflow-auto whitespace-pre-wrap font-mono text-[10px] text-cyan-200">
-                  {current.stdout || current.stderr || "(no output)"}
-                </pre>
-              </div>
-            </div>
-          )}
-        </>
-      )}
-    </section>
+      </div>
+    </div>
   );
 }

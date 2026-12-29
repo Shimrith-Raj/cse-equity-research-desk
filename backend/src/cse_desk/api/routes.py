@@ -20,6 +20,8 @@ from cse_desk.models.auth import (
     ConnectAccountRequest,
     ProviderId,
     RoutingConfigRequest,
+    VerifyCliRequest,
+    VerifyCliResponse,
 )
 from cse_desk.models.memo import AGENT_METADATA
 from cse_desk.pipeline.orchestrator import orchestrator, render_markdown
@@ -75,7 +77,15 @@ async def auth_status() -> AuthStatusResponse:
 
 @router.post("/auth/connect", response_model=AuthStatusResponse)
 async def auth_connect(req: ConnectAccountRequest) -> AuthStatusResponse:
-    return auth_manager.connect(req)
+    try:
+        return auth_manager.connect(req)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/auth/verify-cli", response_model=VerifyCliResponse)
+async def auth_verify_cli(req: VerifyCliRequest) -> VerifyCliResponse:
+    return await auth_manager.verify_cli_session(req.provider, req.cli_binary)
 
 
 @router.post("/auth/disconnect", response_model=AuthStatusResponse)

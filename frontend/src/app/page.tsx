@@ -1,201 +1,202 @@
 "use client";
 
-import { AgentNetworkGraph } from "@/components/AgentNetworkGraph";
-import { AuthModal } from "@/components/AuthModal";
-import { DiscrepancyPanel } from "@/components/DiscrepancyPanel";
-import { MacroTickerTape } from "@/components/MacroTickerTape";
-import { ResearchMemoView } from "@/components/ResearchMemoView";
-import { SandboxViewer } from "@/components/SandboxViewer";
-import { TopBar } from "@/components/TopBar";
-import { TrajectoryChart } from "@/components/TrajectoryChart";
+import { AccountsDialog } from "@/components/AccountsDialog";
+import { HandoffLog } from "@/components/HandoffLog";
+import { Results } from "@/components/Results";
+import { RunBoard } from "@/components/RunBoard";
+import { MacroRow, TopBar } from "@/components/TopBar";
 import {
+  API_BASE,
   fetchAuthStatus,
   fetchCompanies,
   fetchMacro,
   startResearchRun,
   subscribeToRunStream,
 } from "@/lib/api";
+import { deriveRun, isStep, stepTimes } from "@/lib/run-state";
 import type {
-  AgentMessage,
+  AgentId,
   AuthStatusResponse,
   CompanySummary,
   MacroSnapshot,
   PipelineEvent,
   RunResult,
-  SandboxArtifact,
-  TokenUsage,
-  TrajectorySimulation,
 } from "@/lib/types";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-const EMPTY_TOKENS: TokenUsage = {
-  prompt_tokens: 0,
-  completion_tokens: 0,
-  total_tokens: 0,
-  estimated_cost_usd: 0,
-  tokens_saved_by_sandbox: 0,
-  by_agent: {},
-};
+/** Shortest time a step stays up. Demo runs finish in a second or so, too fast to follow. */
+const STEP_MS = 170;
+/** Steps that end a stretch of work hold longer, so you can see who was busy. */
+const WORK_MS = 600;
+
+/** Number of raw events to include so that `step` board steps are visible. */
+function cursorForStep(events: PipelineEvent[], step: number): number {
+  let seen = 0;
+  for (let i = 0; i < events.length; i++) {
+    if (isStep(events[i]) && ++seen > step) return i;
+  }
+  return events.length;
+}
 
 export default function HomePage() {
   const [companies, setCompanies] = useState<CompanySummary[]>([]);
   const [macro, setMacro] = useState<MacroSnapshot | null>(null);
   const [auth, setAuth] = useState<AuthStatusResponse | null>(null);
-  const [authOpen, setAuthOpen] = useState(false);
+  const [accountsOpen, setAccountsOpen] = useState(false);
 
-  const [selectedTicker, setSelectedTicker] = useState("JKH.N0000");
-  const [dataMode, setDataMode] = useState<"hybrid" | "fixture">("hybrid");
-  const [injectError, setInjectError] = useState(false);
+  const [ticker, setTicker] = useState("JKH.N0000");
+  const [offline, setOffline] = useState(false);
+  const [plantError, setPlantError] = useState(false);
+  const [selected, setSelected] = useState<AgentId | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const [isRunning, setIsRunning] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  const [statuses, setStatuses] = useState<Record<string, string>>({});
-  const [outputs, setOutputs] = useState<Record<string, string>>({});
-  const [messages, setMessages] = useState<AgentMessage[]>([]);
-  const [artifacts, setArtifacts] = useState<SandboxArtifact[]>([]);
-  const [trajectory, setTrajectory] = useState<TrajectorySimulation | null>(null);
-  const [tokens, setTokens] = useState<TokenUsage>(EMPTY_TOKENS);
-  const [runResult, setRunResult] = useState<RunResult | null>(null);
-
-  const esRef = useRef<EventSource | null>(null);
+  const [streaming, setStreaming] = useState(false);
+  const [events, setEvents] = useState<PipelineEvent[]>([]);
+  const [shown, setShown] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const source = useRef<EventSource | null>(null);
 
   useEffect(() => {
     Promise.all([fetchCompanies(), fetchMacro("hybrid"), fetchAuthStatus()])
-      .then(([comp, mac, au]) => {
-        setCompanies(comp);
-        setMacro(mac);
-        setAuth(au);
+      .then(([c, m, a]) => {
+        setCompanies(c);
+        setMacro(m);
+        setAuth(a);
       })
-      .catch((err) => {
-        setErrorMsg(
-          `Cannot reach backend API at http://127.0.0.1:8000 (${err instanceof Error ? err.message : "offline"}). Start it with: cd backend && uv run cse-desk serve`
-        );
+      .catch(() => {
+        setError(`The research server at ${API_BASE} isn't answering. Start it, then reload this page.`);
       });
-    return () => {
-      esRef.current?.close();
-    };
+    return () => source.current?.close();
   }, []);
 
-  const handleRun = useCallback(async () => {
-    esRef.current?.close();
-    setIsRunning(true);
-    setErrorMsg(null);
-    setStatuses({});
-    setOutputs({});
-    setMessages([]);
-    setArtifacts([]);
-    setTrajectory(null);
-    setTokens(EMPTY_TOKENS);
-    setRunResult(null);
+  const times = useMemo(() => stepTimes(events), [events]);
+  const state = useMemo(() => deriveRun(events, cursorForStep(events, shown)), [events, shown]);
+  const result = useMemo(() => {
+    const done = events.find((e) => e.event_type === "run_completed");
+    return done ? (done.payload as unknown as RunResult) : null;
+  }, [events]);
+
+  const behind = shown < times.length;
+  const next = useMemo(() => events.filter(isStep), [events])[shown];
+  const endsWork = next?.event_type === "sandbox_result" || next?.latency_ms != null;
+  useEffect(() => {
+    if (!playing || !behind) return;
+    const id = setTimeout(() => setShown((s) => s + 1), endsWork ? WORK_MS : STEP_MS);
+    return () => clearTimeout(id);
+  }, [playing, behind, shown, endsWork]);
+
+  const finished = result !== null;
+  const replaying = playing && (behind || streaming);
+  // The verdict waits for the board on the first pass, then stays put while you replay.
+  const [revealed, setRevealed] = useState(false);
+  if (finished && !behind && !revealed) setRevealed(true);
+
+  async function handleRun() {
+    source.current?.close();
+    setStreaming(true);
+    setPlaying(true);
+    setRevealed(false);
+    setError(null);
+    setSelected(null);
+    setEvents([]);
+    setShown(0);
+
+    const fail = (message: string) => {
+      setError(message);
+      setStreaming(false);
+    };
 
     try {
       const started = await startResearchRun({
-        ticker: selectedTicker,
-        data_mode: dataMode,
-        inject_error_demo: injectError,
+        ticker,
+        data_mode: offline ? "fixture" : "hybrid",
+        inject_error_demo: plantError,
         force_refresh: true,
       });
-
-      const es = subscribeToRunStream(
+      source.current = subscribeToRunStream(
         started.run_id,
-        (ev: PipelineEvent) => {
-          if (ev.event_type === "agent_status" && ev.agent_id) {
-            setStatuses((prev) => ({ ...prev, [ev.agent_id!]: ev.status || "running" }));
-            if (ev.summary) {
-              setOutputs((prev) => ({ ...prev, [ev.agent_id!]: ev.summary }));
-            }
-          } else if (ev.event_type === "agent_message") {
-            const msg = ev.payload as unknown as AgentMessage;
-            setMessages((prev) => [...prev, msg]);
-          } else if (ev.event_type === "sandbox_result") {
-            const art = ev.payload as unknown as SandboxArtifact;
-            setArtifacts((prev) => [...prev, art]);
-          } else if (ev.event_type === "trajectory_ready") {
-            setTrajectory(ev.payload as unknown as TrajectorySimulation);
-          } else if (ev.event_type === "token_update") {
-            setTokens(ev.payload as unknown as TokenUsage);
-          } else if (ev.event_type === "run_completed") {
-            const finalRun = ev.payload as unknown as RunResult;
-            setRunResult(finalRun);
-            setStatuses(finalRun.agent_statuses);
-            setOutputs(finalRun.agent_outputs);
-            setMessages(finalRun.messages);
-            setArtifacts(finalRun.sandbox_artifacts);
-            setTrajectory(finalRun.trajectory);
-            setTokens(finalRun.token_usage);
-            setMacro(finalRun.macro);
-            setIsRunning(false);
+        (ev) => {
+          setEvents((prev) => [...prev, ev]);
+          if (ev.event_type === "run_completed") {
+            setMacro((ev.payload as unknown as RunResult).macro);
+            setStreaming(false);
           } else if (ev.event_type === "run_error") {
-            setErrorMsg(ev.summary || "Pipeline execution failed.");
-            setIsRunning(false);
+            fail(`The run stopped: ${ev.summary || "no reason given"}`);
           }
         },
-        () => {
-          setIsRunning(false);
-        }
+        () => fail("Lost the connection to the research server partway through. Run it again."),
       );
-      esRef.current = es;
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Failed to launch pipeline.");
-      setIsRunning(false);
+      fail(err instanceof Error ? err.message : "The run didn't start. Try again.");
     }
-  }, [selectedTicker, dataMode, injectError]);
+  }
 
   return (
-    <div className="min-h-screen bg-[#070B14] text-slate-100">
+    <>
       <TopBar
         companies={companies}
-        selectedTicker={selectedTicker}
-        onSelectTicker={setSelectedTicker}
-        dataMode={dataMode}
-        onChangeDataMode={setDataMode}
-        injectError={injectError}
-        onToggleInjectError={() => setInjectError((v) => !v)}
-        isRunning={isRunning}
+        livePrice={
+          result && revealed && result.data_mode !== "fixture"
+            ? { ticker: result.ticker, price: result.memo.current_price_lkr }
+            : null
+        }
+        selectedTicker={ticker}
+        onSelectTicker={setTicker}
+        offline={offline}
+        onChangeOffline={setOffline}
+        plantError={plantError}
+        onChangePlantError={setPlantError}
+        isRunning={streaming || (finished && !revealed)}
         onRun={handleRun}
-        tokenUsage={tokens}
         auth={auth}
-        onOpenAuth={() => setAuthOpen(true)}
+        onOpenAccounts={() => setAccountsOpen(true)}
       />
+      <MacroRow macro={macro} />
 
-      <MacroTickerTape macro={macro} />
-
-      <main className="mx-auto max-w-[1600px] space-y-5 px-4 py-5">
-        {errorMsg && (
-          <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
-            {errorMsg}
-          </div>
+      <main className="space-y-3 px-3 pb-10 lg:px-4">
+        {error && (
+          <p role="alert" className="rounded-[3px] bg-fault px-4 py-3 font-medium text-white">
+            {error}
+          </p>
         )}
 
-        {/* Hero 1: Animated 10-Agent Communication Network */}
-        <AgentNetworkGraph
-          statuses={statuses}
-          outputs={outputs}
-          messages={messages}
-          tokensByAgent={tokens.by_agent}
-          isRunning={isRunning}
-        />
-
-        {/* Hero 2: Historical-Graph-Trained Trajectory Simulator & "How the Model Predicts" */}
-        <TrajectoryChart trajectory={trajectory} ticker={selectedTicker} />
-
-        {/* Row 3: AST Code Sandbox + Management vs Reality Discrepancies */}
-        <div className="grid gap-5 xl:grid-cols-[1.25fr_0.75fr]">
-          <SandboxViewer artifacts={artifacts} metrics={runResult?.metrics || []} />
-          <DiscrepancyPanel discrepancies={runResult?.discrepancies || []} />
+        <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_340px]">
+          <RunBoard
+            state={state}
+            times={times}
+            shown={shown}
+            finished={finished}
+            playing={replaying}
+            onScrub={(step) => {
+              setPlaying(false);
+              setRevealed(true);
+              setShown(step);
+            }}
+            onReplay={() => {
+              if (!behind) setShown(0);
+              setPlaying(true);
+            }}
+            onPause={() => {
+              setPlaying(false);
+              setRevealed(true);
+            }}
+            selected={selected}
+            onSelect={setSelected}
+          />
+          <HandoffLog state={state} selected={selected} onClear={() => setSelected(null)} />
         </div>
 
-        {/* Row 4: Full Cited Equity Research Memo + Math Verification Scorecard */}
-        <ResearchMemoView run={runResult} />
+        {result && revealed && <Results key={result.run_id} run={result} />}
       </main>
 
-      <AuthModal
-        open={authOpen}
-        onClose={() => setAuthOpen(false)}
-        auth={auth}
-        onAuthChange={setAuth}
-      />
-    </div>
+      {auth && (
+        <AccountsDialog
+          open={accountsOpen}
+          onClose={() => setAccountsOpen(false)}
+          auth={auth}
+          onAuthChange={setAuth}
+        />
+      )}
+    </>
   );
 }
