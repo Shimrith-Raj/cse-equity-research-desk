@@ -1,0 +1,19 @@
+{
+  "as_of": "2026-12-29",
+  "source": "CBSL Weekly Economic Indicators & SLTDA Monthly Arrivals (Curated Snapshot)",
+  "cbsl_opr_pct": 8.0,
+  "cbsl_sdfr_pct": 7.75,
+  "cbsl_slfr_pct": 8.75,
+  "awplr_pct": 9.12,
+  "tbill_1y_pct": 8.65,
+  "lkr_usd": 296.4,
+  "lkr_usd_yoy_pct": -2.4,
+  "ccpi_inflation_yoy_pct": 1.8,
+  "sltda_monthly_arrivals": 218450,
+  "sltda_arrivals_yoy_pct": 19.6,
+  "aspi_index": 15842.6,
+  "aspi_ytd_pct": 21.4,
+  "sp_sl20_index": 4786.2,
+  "tourism_earnings_usd_m": 312.5,
+  "fx_reserves_usd_bn": 6.45
+}

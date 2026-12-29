@@ -1,0 +1,56 @@
+{
+  "profile": {
+    "ticker": "SAMP.N0000",
+    "name": "Sampath Bank PLC",
+    "sector": "Banks",
+    "sub_sector": "Licensed Commercial Bank",
+    "share_class": "Voting (.N0000)",
+    "share_price_lkr": 118.5,
+    "previous_close_lkr": 116.75,
+    "shares_outstanding_m": 1172.7,
+    "market_cap_lkr_bn": 138.96,
+    "avg_daily_turnover_lkr_m": 284.2,
+    "free_float_pct": 54.2,
+    "beta_vs_aspi": 1.12,
+    "peer_pe": 5.8,
+    "peer_pb": 0.92,
+    "fx_revenue_share_pct": 18.0,
+    "rate_sensitivity": "high",
+    "tourism_exposure": "moderate",
+    "description": "One of Sri Lanka's premier Tier-1 commercial banks with industry-leading digital banking adoption, strong CASA franchise, and resilient capital adequacy ratios."
+  },
+  "quarters": [
+    {"period": "2026-03-31", "fiscal_label": "FY26 Q1", "revenue_lkr_bn": 24.8, "gross_profit_lkr_bn": 19.6, "operating_profit_lkr_bn": 10.9, "net_income_lkr_bn": 6.4, "total_assets_lkr_bn": 1685.0, "total_equity_lkr_bn": 168.4, "total_debt_lkr_bn": 118.0, "cash_lkr_bn": 192.0, "operating_cash_flow_lkr_bn": 11.2, "eps_lkr": 5.46, "dividend_per_share_lkr": 0.0},
+    {"period": "2026-06-30", "fiscal_label": "FY26 Q2", "revenue_lkr_bn": 26.2, "gross_profit_lkr_bn": 20.8, "operating_profit_lkr_bn": 11.7, "net_income_lkr_bn": 6.9, "total_assets_lkr_bn": 1728.0, "total_equity_lkr_bn": 175.3, "total_debt_lkr_bn": 121.0, "cash_lkr_bn": 204.0, "operating_cash_flow_lkr_bn": 12.1, "eps_lkr": 5.88, "dividend_per_share_lkr": 0.0},
+    {"period": "2026-09-30", "fiscal_label": "FY26 Q3", "revenue_lkr_bn": 27.6, "gross_profit_lkr_bn": 21.9, "operating_profit_lkr_bn": 12.4, "net_income_lkr_bn": 7.4, "total_assets_lkr_bn": 1776.0, "total_equity_lkr_bn": 182.7, "total_debt_lkr_bn": 124.5, "cash_lkr_bn": 211.0, "operating_cash_flow_lkr_bn": 13.0, "eps_lkr": 6.31, "dividend_per_share_lkr": 0.0},
+    {"period": "2026-12-31", "fiscal_label": "FY26 Q4", "revenue_lkr_bn": 28.9, "gross_profit_lkr_bn": 22.8, "operating_profit_lkr_bn": 12.9, "net_income_lkr_bn": 7.8, "total_assets_lkr_bn": 1820.0, "total_equity_lkr_bn": 189.2, "total_debt_lkr_bn": 126.0, "cash_lkr_bn": 218.5, "operating_cash_flow_lkr_bn": 10.6, "eps_lkr": 6.65, "dividend_per_share_lkr": 5.85}
+  ],
+  "yoy_comparable": {"period": "2025-12-31", "fiscal_label": "FY25 Q4", "revenue_lkr_bn": 24.4, "gross_profit_lkr_bn": 19.2, "operating_profit_lkr_bn": 10.4, "net_income_lkr_bn": 6.1, "total_assets_lkr_bn": 1612.0, "total_equity_lkr_bn": 161.0, "total_debt_lkr_bn": 114.0, "cash_lkr_bn": 185.0, "operating_cash_flow_lkr_bn": 11.8, "eps_lkr": 5.20, "dividend_per_share_lkr": 4.95},
+  "price_history": [
+    {"date": "2026-10-05", "close": 102.5, "volume": 1940000}, {"date": "2026-10-06", "close": 103.0, "volume": 1820000}, {"date": "2026-10-07", "close": 103.75, "volume": 2110000}, {"date": "2026-10-08", "close": 103.25, "volume": 1650000}, {"date": "2026-10-09", "close": 104.5, "volume": 2240000},
+    {"date": "2026-10-12", "close": 105.0, "volume": 2380000}, {"date": "2026-10-13", "close": 104.75, "volume": 1790000}, {"date": "2026-10-14", "close": 105.5, "volume": 2050000}, {"date": "2026-10-15", "close": 106.25, "volume": 2460000}, {"date": "2026-10-16", "close": 106.0, "volume": 1920000},
+    {"date": "2026-10-19", "close": 106.75, "volume": 2130000}, {"date": "2026-10-20", "close": 107.5, "volume": 2540000}, {"date": "2026-10-21", "close": 108.0, "volume": 2670000}, {"date": "2026-10-22", "close": 107.25, "volume": 1980000}, {"date": "2026-10-23", "close": 107.75, "volume": 2040000},
+    {"date": "2026-10-26", "close": 108.5, "volume": 2210000}, {"date": "2026-10-27", "close": 109.25, "volume": 2490000}, {"date": "2026-10-28", "close": 109.0, "volume": 1880000}, {"date": "2026-10-29", "close": 109.75, "volume": 2350000}, {"date": "2026-10-30", "close": 110.5, "volume": 2720000},
+    {"date": "2026-11-02", "close": 111.0, "volume": 2580000}, {"date": "2026-11-03", "close": 110.25, "volume": 2120000}, {"date": "2026-11-04", "close": 110.75, "volume": 1990000}, {"date": "2026-11-05", "close": 111.5, "volume": 2440000}, {"date": "2026-11-06", "close": 112.0, "volume": 2610000},
+    {"date": "2026-11-09", "close": 111.75, "volume": 2080000}, {"date": "2026-11-10", "close": 112.5, "volume": 2420000}, {"date": "2026-11-11", "close": 113.25, "volume": 2840000}, {"date": "2026-11-12", "close": 112.75, "volume": 2150000}, {"date": "2026-11-13", "close": 113.5, "volume": 2510000},
+    {"date": "2026-11-16", "close": 114.0, "volume": 2690000}, {"date": "2026-11-17", "close": 113.25, "volume": 2230000}, {"date": "2026-11-18", "close": 113.75, "volume": 2180000}, {"date": "2026-11-19", "close": 114.5, "volume": 2590000}, {"date": "2026-11-20", "close": 114.25, "volume": 2040000},
+    {"date": "2026-11-23", "close": 114.75, "volume": 2360000}, {"date": "2026-11-24", "close": 115.5, "volume": 2770000}, {"date": "2026-11-25", "close": 115.0, "volume": 2190000}, {"date": "2026-11-26", "close": 114.5, "volume": 2410000}, {"date": "2026-11-27", "close": 115.25, "volume": 2280000},
+    {"date": "2026-11-30", "close": 116.0, "volume": 2910000}, {"date": "2026-12-01", "close": 115.75, "volume": 2340000}, {"date": "2026-12-02", "close": 115.25, "volume": 2470000}, {"date": "2026-12-03", "close": 115.5, "volume": 2160000}, {"date": "2026-12-04", "close": 116.25, "volume": 2520000},
+    {"date": "2026-12-07", "close": 116.0, "volume": 2090000}, {"date": "2026-12-08", "close": 116.5, "volume": 2440000}, {"date": "2026-12-09", "close": 116.75, "volume": 2630000}, {"date": "2026-12-10", "close": 117.25, "volume": 2880000}, {"date": "2026-12-11", "close": 117.0, "volume": 2310000},
+    {"date": "2026-12-14", "close": 116.5, "volume": 2250000}, {"date": "2026-12-15", "close": 116.75, "volume": 2190000}, {"date": "2026-12-16", "close": 117.25, "volume": 2490000}, {"date": "2026-12-17", "close": 117.5, "volume": 2620000}, {"date": "2026-12-18", "close": 117.75, "volume": 2710000},
+    {"date": "2026-12-21", "close": 117.25, "volume": 2140000}, {"date": "2026-12-22", "close": 117.5, "volume": 2380000}, {"date": "2026-12-23", "close": 117.0, "volume": 2220000}, {"date": "2026-12-24", "close": 116.75, "volume": 1950000}, {"date": "2026-12-29", "close": 118.5, "volume": 2960000}
+  ],
+  "disclosures": [
+    {"id": "DISC-SAMP-1", "date": "2026-12-21", "category": "Financial Results", "title": "Interim Results & Credit Quality Update — Q4 FY26", "summary": "Net interest and fee income grew 18.4% YoY to LKR 28.9 Bn as private sector credit growth resumed under CBSL's 8.0% OPR environment.", "url": "https://www.cse.lk/pages/company-profile/company-profile.component.html?symbol=SAMP.N0000"},
+    {"id": "DISC-SAMP-2", "date": "2026-12-12", "category": "Capital Adequacy", "title": "Tier-1 CAR Maintained at 15.9%", "summary": "Total capital ratio remained well above regulatory minimums, enabling LKR 5.85/share proposed cash dividend.", "url": "https://www.cse.lk/pages/company-profile/company-profile.component.html?symbol=SAMP.N0000"}
+  ],
+  "news": [
+    {"id": "NEWS-SAMP-1", "date": "2026-12-27", "source": "Daily FT", "headline": "Sampath Bank posts strong FY26 earnings on lower impairment reversals", "summary": "Recoveries in SME and tourism-linked loan books drove robust ROE expansion above 15%.", "preliminary_tone": 0.68},
+    {"id": "NEWS-SAMP-2", "date": "2026-12-17", "source": "EconomyNext", "headline": "Lower Treasury yields compress banking NIM upside heading into 2027", "summary": "Asset repricing lag could moderate net interest spreads despite faster credit volume growth.", "preliminary_tone": -0.22}
+  ],
+  "management_quotes": [
+    {"id": "Q-SAMP-1", "speaker": "Ayodhya Iddawela Perera", "role": "Managing Director", "source_doc": "Q4 FY26 Review", "quote": "Core banking income accelerated solidly with net profit margin advancing strongly year over year.", "topic": "Profitability", "claimed_direction": "positive", "target_metric_id": "METRIC_NET_MARGIN_DELTA"},
+    {"id": "Q-SAMP-2", "speaker": "Chief Financial Officer", "role": "CFO", "source_doc": "FY26 Investor Briefing", "quote": "Operating cash generation accelerated well ahead of net earnings during the final quarter.", "topic": "Cash Flow", "claimed_direction": "positive", "target_metric_id": "METRIC_CASH_CONV"},
+    {"id": "Q-SAMP-3", "speaker": "Head of Treasury", "role": "Treasury", "source_doc": "FY26 Capital Release", "quote": "Our conservative wholesale borrowing profile keeps debt-to-equity comfortably below peer banking leverage limits.", "topic": "Leverage", "claimed_direction": "positive", "target_metric_id": "METRIC_DE"}
+  ]
+}

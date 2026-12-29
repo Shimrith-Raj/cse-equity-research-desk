@@ -1,0 +1,56 @@
+{
+  "profile": {
+    "ticker": "DIAL.N0000",
+    "name": "Dialog Axiata PLC",
+    "sector": "Telecommunication Services",
+    "sub_sector": "Integrated Telecom & Digital Infrastructure",
+    "share_class": "Voting (.N0000)",
+    "share_price_lkr": 13.4,
+    "previous_close_lkr": 13.2,
+    "shares_outstanding_m": 9200.0,
+    "market_cap_lkr_bn": 123.28,
+    "avg_daily_turnover_lkr_m": 168.4,
+    "free_float_pct": 18.2,
+    "beta_vs_aspi": 0.94,
+    "peer_pe": 9.8,
+    "peer_pb": 1.45,
+    "fx_revenue_share_pct": 22.0,
+    "rate_sensitivity": "moderate",
+    "tourism_exposure": "low",
+    "description": "Sri Lanka's largest mobile and broadband operator following the Airtel Lanka integration, generating high EBITDA cash flows with meaningful USD capex/debt exposure."
+  },
+  "quarters": [
+    {"period": "2026-03-31", "fiscal_label": "FY26 Q1", "revenue_lkr_bn": 43.2, "gross_profit_lkr_bn": 20.4, "operating_profit_lkr_bn": 6.8, "net_income_lkr_bn": 2.9, "total_assets_lkr_bn": 286.0, "total_equity_lkr_bn": 78.5, "total_debt_lkr_bn": 96.2, "cash_lkr_bn": 22.4, "operating_cash_flow_lkr_bn": 11.4, "eps_lkr": 0.32, "dividend_per_share_lkr": 0.0},
+    {"period": "2026-06-30", "fiscal_label": "FY26 Q2", "revenue_lkr_bn": 44.5, "gross_profit_lkr_bn": 21.1, "operating_profit_lkr_bn": 7.1, "net_income_lkr_bn": 3.2, "total_assets_lkr_bn": 288.4, "total_equity_lkr_bn": 81.2, "total_debt_lkr_bn": 94.0, "cash_lkr_bn": 24.1, "operating_cash_flow_lkr_bn": 12.1, "eps_lkr": 0.35, "dividend_per_share_lkr": 0.0},
+    {"period": "2026-09-30", "fiscal_label": "FY26 Q3", "revenue_lkr_bn": 45.9, "gross_profit_lkr_bn": 21.8, "operating_profit_lkr_bn": 7.5, "net_income_lkr_bn": 3.4, "total_assets_lkr_bn": 291.2, "total_equity_lkr_bn": 84.0, "total_debt_lkr_bn": 92.8, "cash_lkr_bn": 26.5, "operating_cash_flow_lkr_bn": 12.8, "eps_lkr": 0.37, "dividend_per_share_lkr": 0.0},
+    {"period": "2026-12-31", "fiscal_label": "FY26 Q4", "revenue_lkr_bn": 47.2, "gross_profit_lkr_bn": 22.1, "operating_profit_lkr_bn": 7.6, "net_income_lkr_bn": 3.1, "total_assets_lkr_bn": 295.0, "total_equity_lkr_bn": 86.4, "total_debt_lkr_bn": 95.6, "cash_lkr_bn": 25.0, "operating_cash_flow_lkr_bn": 11.9, "eps_lkr": 0.34, "dividend_per_share_lkr": 0.65}
+  ],
+  "yoy_comparable": {"period": "2025-12-31", "fiscal_label": "FY25 Q4", "revenue_lkr_bn": 43.8, "gross_profit_lkr_bn": 20.6, "operating_profit_lkr_bn": 7.4, "net_income_lkr_bn": 3.3, "total_assets_lkr_bn": 278.0, "total_equity_lkr_bn": 75.8, "total_debt_lkr_bn": 89.0, "cash_lkr_bn": 21.0, "operating_cash_flow_lkr_bn": 10.9, "eps_lkr": 0.36, "dividend_per_share_lkr": 0.50},
+  "price_history": [
+    {"date": "2026-10-05", "close": 12.1, "volume": 6400000}, {"date": "2026-10-06", "close": 12.2, "volume": 5800000}, {"date": "2026-10-07", "close": 12.1, "volume": 5200000}, {"date": "2026-10-08", "close": 12.3, "volume": 7100000}, {"date": "2026-10-09", "close": 12.4, "volume": 7600000},
+    {"date": "2026-10-12", "close": 12.3, "volume": 6100000}, {"date": "2026-10-13", "close": 12.5, "volume": 8200000}, {"date": "2026-10-14", "close": 12.4, "volume": 6300000}, {"date": "2026-10-15", "close": 12.6, "volume": 8900000}, {"date": "2026-10-16", "close": 12.5, "volume": 7000000},
+    {"date": "2026-10-19", "close": 12.7, "volume": 9200000}, {"date": "2026-10-20", "close": 12.6, "volume": 6800000}, {"date": "2026-10-21", "close": 12.5, "volume": 6400000}, {"date": "2026-10-22", "close": 12.7, "volume": 7900000}, {"date": "2026-10-23", "close": 12.8, "volume": 8300000},
+    {"date": "2026-10-26", "close": 12.9, "volume": 8800000}, {"date": "2026-10-27", "close": 12.8, "volume": 7100000}, {"date": "2026-10-28", "close": 12.7, "volume": 6600000}, {"date": "2026-10-29", "close": 12.9, "volume": 7700000}, {"date": "2026-10-30", "close": 13.0, "volume": 9400000},
+    {"date": "2026-11-02", "close": 13.1, "volume": 9800000}, {"date": "2026-11-03", "close": 13.0, "volume": 7200000}, {"date": "2026-11-04", "close": 12.9, "volume": 6900000}, {"date": "2026-11-05", "close": 12.8, "volume": 7500000}, {"date": "2026-11-06", "close": 13.0, "volume": 8100000},
+    {"date": "2026-11-09", "close": 13.1, "volume": 8600000}, {"date": "2026-11-10", "close": 13.2, "volume": 9100000}, {"date": "2026-11-11", "close": 13.1, "volume": 7400000}, {"date": "2026-11-12", "close": 13.0, "volume": 6800000}, {"date": "2026-11-13", "close": 13.2, "volume": 8500000},
+    {"date": "2026-11-16", "close": 13.3, "volume": 9300000}, {"date": "2026-11-17", "close": 13.1, "volume": 7200000}, {"date": "2026-11-18", "close": 13.0, "volume": 7600000}, {"date": "2026-11-19", "close": 13.2, "volume": 8400000}, {"date": "2026-11-20", "close": 13.1, "volume": 6900000},
+    {"date": "2026-11-23", "close": 13.2, "volume": 7800000}, {"date": "2026-11-24", "close": 13.3, "volume": 8900000}, {"date": "2026-11-25", "close": 13.4, "volume": 9500000}, {"date": "2026-11-26", "close": 13.2, "volume": 7300000}, {"date": "2026-11-27", "close": 13.1, "volume": 6700000},
+    {"date": "2026-11-30", "close": 13.3, "volume": 8800000}, {"date": "2026-12-01", "close": 13.4, "volume": 9100000}, {"date": "2026-12-02", "close": 13.2, "volume": 7400000}, {"date": "2026-12-03", "close": 13.1, "volume": 7900000}, {"date": "2026-12-04", "close": 13.0, "volume": 8100000},
+    {"date": "2026-12-07", "close": 13.1, "volume": 7200000}, {"date": "2026-12-08", "close": 13.2, "volume": 8300000}, {"date": "2026-12-09", "close": 13.3, "volume": 8700000}, {"date": "2026-12-10", "close": 13.4, "volume": 9400000}, {"date": "2026-12-11", "close": 13.3, "volume": 7600000},
+    {"date": "2026-12-14", "close": 13.2, "volume": 7000000}, {"date": "2026-12-15", "close": 13.1, "volume": 7500000}, {"date": "2026-12-16", "close": 13.3, "volume": 8600000}, {"date": "2026-12-17", "close": 13.2, "volume": 7800000}, {"date": "2026-12-18", "close": 13.3, "volume": 8400000},
+    {"date": "2026-12-21", "close": 13.1, "volume": 7100000}, {"date": "2026-12-22", "close": 13.2, "volume": 7900000}, {"date": "2026-12-23", "close": 13.3, "volume": 8200000}, {"date": "2026-12-24", "close": 13.2, "volume": 6500000}, {"date": "2026-12-29", "close": 13.4, "volume": 9100000}
+  ],
+  "disclosures": [
+    {"id": "DISC-DIAL-1", "date": "2026-12-19", "category": "Financial Results", "title": "Dialog Axiata Q4 FY26 Interim Filing", "summary": "Top-line lifted 7.8% YoY on Airtel merger ARPU consolidation and broadband volume growth; FX translation losses slightly trimmed net income.", "url": "https://www.cse.lk/pages/company-profile/company-profile.component.html?symbol=DIAL.N0000"},
+    {"id": "DISC-DIAL-2", "date": "2026-12-04", "category": "Spectrum & Capex", "title": "5G Commercial Rollout Phase 1", "summary": "Accelerated 5G base station investment across Colombo Metro and Kandy corridors with USD-denominated vendor financing.", "url": "https://www.cse.lk/pages/company-profile/company-profile.component.html?symbol=DIAL.N0000"}
+  ],
+  "news": [
+    {"id": "NEWS-DIAL-1", "date": "2026-12-24", "source": "Daily Mirror", "headline": "Dialog Axiata captures cost synergies from Airtel network decommissioning", "summary": "Tower lease rationalization saved LKR 1.8 Bn annually while subscriber churn stayed below expectations.", "preliminary_tone": 0.45},
+    {"id": "NEWS-DIAL-2", "date": "2026-12-15", "source": "EconomyNext", "headline": "Telecom capex intensity keeps free float dividend upside measured", "summary": "Analysts note elevated debt-to-equity above 1.0x due to 5G equipment financing.", "preliminary_tone": -0.28}
+  ],
+  "management_quotes": [
+    {"id": "Q-DIAL-1", "speaker": "Supun Weerasinghe", "role": "Group CEO", "source_doc": "Q4 FY26 Filing", "quote": "Revenue growth remained solidly positive, driven by sustained data demand and synergy realization.", "topic": "Revenue", "claimed_direction": "positive", "target_metric_id": "METRIC_REV_YOY"},
+    {"id": "Q-DIAL-2", "speaker": "Group CFO", "role": "CFO", "source_doc": "Q4 FY26 Call", "quote": "Our net profit margin expanded meaningfully despite currency translation headwinds.", "topic": "Margins", "claimed_direction": "positive", "target_metric_id": "METRIC_NET_MARGIN_DELTA"},
+    {"id": "Q-DIAL-3", "speaker": "VP Finance", "role": "Finance", "source_doc": "FY26 Capital Update", "quote": "Dialog operates with a low-leverage balance sheet that eliminates refinancing risk.", "topic": "Leverage", "claimed_direction": "positive", "target_metric_id": "METRIC_DE"}
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "profile": {
+    "ticker": "JKH.N0000",
+    "name": "John Keells Holdings PLC",
+    "sector": "Capital Goods / Diversified",
+    "sub_sector": "Conglomerate (Leisure, Ports, Retail, Consumer)",
+    "share_class": "Voting (.N0000)",
+    "share_price_lkr": 22.8,
+    "previous_close_lkr": 22.4,
+    "shares_outstanding_m": 16582.0,
+    "market_cap_lkr_bn": 378.07,
+    "avg_daily_turnover_lkr_m": 412.5,
+    "free_float_pct": 68.4,
+    "beta_vs_aspi": 1.18,
+    "peer_pe": 19.5,
+    "peer_pb": 1.15,
+    "fx_revenue_share_pct": 42.0,
+    "rate_sensitivity": "high",
+    "tourism_exposure": "high",
+    "description": "Sri Lanka's largest listed conglomerate spanning City of Dreams integrated resort, Colombo West International Terminal (CWIT), Keells supermarkets, and consumer foods."
+  },
+  "quarters": [
+    {"period": "2026-03-31", "fiscal_label": "FY26 Q4", "revenue_lkr_bn": 82.4, "gross_profit_lkr_bn": 24.7, "operating_profit_lkr_bn": 11.2, "net_income_lkr_bn": 4.9, "total_assets_lkr_bn": 890.2, "total_equity_lkr_bn": 392.4, "total_debt_lkr_bn": 254.0, "cash_lkr_bn": 68.5, "operating_cash_flow_lkr_bn": 9.8, "eps_lkr": 0.30, "dividend_per_share_lkr": 0.15},
+    {"period": "2026-06-30", "fiscal_label": "FY27 Q1", "revenue_lkr_bn": 86.1, "gross_profit_lkr_bn": 25.4, "operating_profit_lkr_bn": 11.8, "net_income_lkr_bn": 5.1, "total_assets_lkr_bn": 912.6, "total_equity_lkr_bn": 396.1, "total_debt_lkr_bn": 266.8, "cash_lkr_bn": 64.2, "operating_cash_flow_lkr_bn": 10.2, "eps_lkr": 0.31, "dividend_per_share_lkr": 0.05},
+    {"period": "2026-09-30", "fiscal_label": "FY27 Q2", "revenue_lkr_bn": 90.5, "gross_profit_lkr_bn": 26.2, "operating_profit_lkr_bn": 12.1, "net_income_lkr_bn": 5.3, "total_assets_lkr_bn": 938.0, "total_equity_lkr_bn": 401.8, "total_debt_lkr_bn": 278.4, "cash_lkr_bn": 62.0, "operating_cash_flow_lkr_bn": 10.5, "eps_lkr": 0.32, "dividend_per_share_lkr": 0.05},
+    {"period": "2026-12-31", "fiscal_label": "FY27 Q3", "revenue_lkr_bn": 94.8, "gross_profit_lkr_bn": 26.8, "operating_profit_lkr_bn": 12.4, "net_income_lkr_bn": 5.4, "total_assets_lkr_bn": 958.4, "total_equity_lkr_bn": 408.2, "total_debt_lkr_bn": 286.5, "cash_lkr_bn": 59.8, "operating_cash_flow_lkr_bn": 8.9, "eps_lkr": 0.33, "dividend_per_share_lkr": 0.10}
+  ],
+  "yoy_comparable": {"period": "2025-12-31", "fiscal_label": "FY26 Q3", "revenue_lkr_bn": 81.2, "gross_profit_lkr_bn": 24.4, "operating_profit_lkr_bn": 11.9, "net_income_lkr_bn": 5.6, "total_assets_lkr_bn": 865.0, "total_equity_lkr_bn": 384.0, "total_debt_lkr_bn": 236.0, "cash_lkr_bn": 74.0, "operating_cash_flow_lkr_bn": 11.4, "eps_lkr": 0.34, "dividend_per_share_lkr": 0.10},
+  "price_history": [
+    {"date": "2026-10-05", "close": 19.8, "volume": 12450000}, {"date": "2026-10-06", "close": 19.9, "volume": 11020000}, {"date": "2026-10-07", "close": 20.1, "volume": 13540000}, {"date": "2026-10-08", "close": 20.0, "volume": 9800000}, {"date": "2026-10-09", "close": 20.2, "volume": 14100000},
+    {"date": "2026-10-12", "close": 20.4, "volume": 16200000}, {"date": "2026-10-13", "close": 20.3, "volume": 12300000}, {"date": "2026-10-14", "close": 20.5, "volume": 15400000}, {"date": "2026-10-15", "close": 20.6, "volume": 14800000}, {"date": "2026-10-16", "close": 20.4, "volume": 11900000},
+    {"date": "2026-10-19", "close": 20.5, "volume": 10500000}, {"date": "2026-10-20", "close": 20.8, "volume": 17600000}, {"date": "2026-10-21", "close": 21.0, "volume": 19400000}, {"date": "2026-10-22", "close": 20.9, "volume": 13200000}, {"date": "2026-10-23", "close": 20.7, "volume": 11800000},
+    {"date": "2026-10-26", "close": 20.8, "volume": 12700000}, {"date": "2026-10-27", "close": 21.1, "volume": 15800000}, {"date": "2026-10-28", "close": 21.2, "volume": 16400000}, {"date": "2026-10-29", "close": 21.0, "volume": 14100000}, {"date": "2026-10-30", "close": 21.3, "volume": 17900000},
+    {"date": "2026-11-02", "close": 21.5, "volume": 18800000}, {"date": "2026-11-03", "close": 21.4, "volume": 13900000}, {"date": "2026-11-04", "close": 21.2, "volume": 14600000}, {"date": "2026-11-05", "close": 21.0, "volume": 16700000}, {"date": "2026-11-06", "close": 21.3, "volume": 15200000},
+    {"date": "2026-11-09", "close": 21.4, "volume": 13100000}, {"date": "2026-11-10", "close": 21.7, "volume": 18200000}, {"date": "2026-11-11", "close": 21.9, "volume": 20100000}, {"date": "2026-11-12", "close": 21.8, "volume": 15300000}, {"date": "2026-11-13", "close": 22.0, "volume": 17400000},
+    {"date": "2026-11-16", "close": 21.8, "volume": 14800000}, {"date": "2026-11-17", "close": 21.6, "volume": 15900000}, {"date": "2026-11-18", "close": 21.9, "volume": 16300000}, {"date": "2026-11-19", "close": 22.1, "volume": 18900000}, {"date": "2026-11-20", "close": 22.0, "volume": 14200000},
+    {"date": "2026-11-23", "close": 22.2, "volume": 17100000}, {"date": "2026-11-24", "close": 22.4, "volume": 19200000}, {"date": "2026-11-25", "close": 22.3, "volume": 15100000}, {"date": "2026-11-26", "close": 22.0, "volume": 16800000}, {"date": "2026-11-27", "close": 22.2, "volume": 14600000},
+    {"date": "2026-11-30", "close": 22.5, "volume": 20500000}, {"date": "2026-12-01", "close": 22.4, "volume": 17800000}, {"date": "2026-12-02", "close": 22.1, "volume": 18400000}, {"date": "2026-12-03", "close": 21.9, "volume": 19600000}, {"date": "2026-12-04", "close": 22.0, "volume": 15300000},
+    {"date": "2026-12-07", "close": 22.2, "volume": 16900000}, {"date": "2026-12-08", "close": 22.4, "volume": 18200000}, {"date": "2026-12-09", "close": 22.3, "volume": 14100000}, {"date": "2026-12-10", "close": 22.6, "volume": 19700000}, {"date": "2026-12-11", "close": 22.7, "volume": 21400000},
+    {"date": "2026-12-14", "close": 22.5, "volume": 16200000}, {"date": "2026-12-15", "close": 22.3, "volume": 15800000}, {"date": "2026-12-16", "close": 22.1, "volume": 17400000}, {"date": "2026-12-17", "close": 22.3, "volume": 16100000}, {"date": "2026-12-18", "close": 22.5, "volume": 18500000},
+    {"date": "2026-12-21", "close": 22.4, "volume": 14900000}, {"date": "2026-12-22", "close": 22.6, "volume": 17600000}, {"date": "2026-12-23", "close": 22.5, "volume": 15400000}, {"date": "2026-12-24", "close": 22.4, "volume": 13800000}, {"date": "2026-12-29", "close": 22.8, "volume": 19300000}
+  ],
+  "disclosures": [
+    {"id": "DISC-JKH-1", "date": "2026-12-18", "category": "Financial Results", "title": "Interim Financial Statements — Q3 FY27", "summary": "Consolidated revenue climbed to LKR 94.8 Bn (+16.7% YoY) led by Retail, Bunkering, and Leisure occupancy gains; finance costs rose on City of Dreams commissioning debt.", "url": "https://www.cse.lk/pages/company-profile/company-profile.component.html?symbol=JKH.N0000"},
+    {"id": "DISC-JKH-2", "date": "2026-12-09", "category": "Project Update", "title": "Colombo West International Terminal Phase 1 Ramp", "summary": "CWIT deep-water berths handled 142k TEUs during Q3 with utilization tracking 8% ahead of initial ramp schedule.", "url": "https://www.cse.lk/pages/company-profile/company-profile.component.html?symbol=JKH.N0000"}
+  ],
+  "news": [
+    {"id": "NEWS-JKH-1", "date": "2026-12-26", "source": "Daily FT", "headline": "City of Dreams Sri Lanka boosts Colombo winter occupancy above 78%", "summary": "High-yield tourist arrivals drove strong F&B and gaming footfall across JKH's flagship hospitality assets.", "preliminary_tone": 0.72},
+    {"id": "NEWS-JKH-2", "date": "2026-12-20", "source": "EconomyNext", "headline": "JKH port volumes outperform as regional transshipment shifts to Colombo", "summary": "CWIT captured spillover traffic from competing South Asian ports, strengthening USD-linked cash flows.", "preliminary_tone": 0.58},
+    {"id": "NEWS-JKH-3", "date": "2026-12-19", "source": "Lanka Business Online", "headline": "Higher depreciation and interest expenses weigh on JKH bottom line", "summary": "Analysts flagged rising gross debt of LKR 286.5 Bn and pre-opening ramp expenses dampening net profit margin.", "preliminary_tone": -0.35}
+  ],
+  "management_quotes": [
+    {"id": "Q-JKH-1", "speaker": "Krishan Balendra", "role": "Chairperson / CEO", "source_doc": "Q3 FY27 Interim Review", "quote": "Group revenue delivered strong double-digit top-line expansion across leisure, retail, and transportation verticals.", "topic": "Revenue Growth", "claimed_direction": "positive", "target_metric_id": "METRIC_REV_YOY"},
+    {"id": "Q-JKH-2", "speaker": "Group Finance Director", "role": "CFO", "source_doc": "Q3 FY27 Investor Call", "quote": "Net profit margin expansion remains firmly intact despite commissioning costs at the integrated resort.", "topic": "Profitability", "claimed_direction": "positive", "target_metric_id": "METRIC_NET_MARGIN_DELTA"},
+    {"id": "Q-JKH-3", "speaker": "Group Treasurer", "role": "Treasury Head", "source_doc": "Q3 FY27 Debt Note", "quote": "Balance sheet deleveraging accelerated substantially during the quarter with debt well below historical leverage thresholds.", "topic": "Leverage", "claimed_direction": "positive", "target_metric_id": "METRIC_DE"}
+  ]
+}

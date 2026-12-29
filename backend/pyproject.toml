@@ -1,0 +1,51 @@
+[project]
+name = "cse-desk"
+version = "0.1.0"
+description = "Autonomous 10-agent Colombo Stock Exchange (CSE) equity research desk with AST-guarded Python sandbox, Monte Carlo trajectory simulator, and zero-hallucination math verification."
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Shimrith-Raj" }]
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.5.0",
+    "httpx>=0.27.0",
+    "pypdf>=5.0.0",
+    "typer>=0.12.0",
+    "rich>=13.9.0",
+    "litellm>=1.50.0",
+]
+
+[project.optional-dependencies]
+docker = ["docker>=7.1.0"]
+e2b = ["e2b-code-interpreter>=1.0.0"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.7.0",
+]
+
+[project.scripts]
+cse-desk = "cse_desk.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cse_desk"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]

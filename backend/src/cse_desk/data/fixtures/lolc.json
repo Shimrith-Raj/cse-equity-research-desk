@@ -1,0 +1,55 @@
+{
+  "profile": {
+    "ticker": "LOLC.N0000",
+    "name": "LOLC Holdings PLC",
+    "sector": "Diversified Financials",
+    "sub_sector": "Regional NBFI & Microfinance Conglomerate",
+    "share_class": "Voting (.N0000)",
+    "share_price_lkr": 542.0,
+    "previous_close_lkr": 534.5,
+    "shares_outstanding_m": 475.2,
+    "market_cap_lkr_bn": 257.56,
+    "avg_daily_turnover_lkr_m": 195.8,
+    "free_float_pct": 21.6,
+    "beta_vs_aspi": 1.38,
+    "peer_pe": 7.6,
+    "peer_pb": 1.1,
+    "fx_revenue_share_pct": 58.0,
+    "rate_sensitivity": "high",
+    "tourism_exposure": "moderate",
+    "description": "High-beta Sri Lankan financial holding company with geographically diversified microfinance, insurance, plantation, and leisure assets across Asia and Africa."
+  },
+  "quarters": [
+    {"period": "2026-03-31", "fiscal_label": "FY26 Q4", "revenue_lkr_bn": 74.5, "gross_profit_lkr_bn": 42.1, "operating_profit_lkr_bn": 16.4, "net_income_lkr_bn": 7.2, "total_assets_lkr_bn": 1760.0, "total_equity_lkr_bn": 274.0, "total_debt_lkr_bn": 612.0, "cash_lkr_bn": 84.0, "operating_cash_flow_lkr_bn": 9.5, "eps_lkr": 15.15, "dividend_per_share_lkr": 0.0},
+    {"period": "2026-06-30", "fiscal_label": "FY27 Q1", "revenue_lkr_bn": 76.8, "gross_profit_lkr_bn": 43.4, "operating_profit_lkr_bn": 17.2, "net_income_lkr_bn": 7.8, "total_assets_lkr_bn": 1798.0, "total_equity_lkr_bn": 282.4, "total_debt_lkr_bn": 628.0, "cash_lkr_bn": 81.5, "operating_cash_flow_lkr_bn": 10.1, "eps_lkr": 16.41, "dividend_per_share_lkr": 0.0},
+    {"period": "2026-09-30", "fiscal_label": "FY27 Q2", "revenue_lkr_bn": 79.2, "gross_profit_lkr_bn": 44.6, "operating_profit_lkr_bn": 17.9, "net_income_lkr_bn": 8.1, "total_assets_lkr_bn": 1835.0, "total_equity_lkr_bn": 290.8, "total_debt_lkr_bn": 644.0, "cash_lkr_bn": 78.2, "operating_cash_flow_lkr_bn": 10.4, "eps_lkr": 17.05, "dividend_per_share_lkr": 0.0},
+    {"period": "2026-12-31", "fiscal_label": "FY27 Q3", "revenue_lkr_bn": 81.6, "gross_profit_lkr_bn": 45.2, "operating_profit_lkr_bn": 18.1, "net_income_lkr_bn": 8.0, "total_assets_lkr_bn": 1872.0, "total_equity_lkr_bn": 298.6, "total_debt_lkr_bn": 662.0, "cash_lkr_bn": 76.4, "operating_cash_flow_lkr_bn": 8.8, "eps_lkr": 16.84, "dividend_per_share_lkr": 0.0}
+  ],
+  "yoy_comparable": {"period": "2025-12-31", "fiscal_label": "FY26 Q3", "revenue_lkr_bn": 71.8, "gross_profit_lkr_bn": 41.0, "operating_profit_lkr_bn": 16.2, "net_income_lkr_bn": 7.6, "total_assets_lkr_bn": 1690.0, "total_equity_lkr_bn": 265.0, "total_debt_lkr_bn": 584.0, "cash_lkr_bn": 88.0, "operating_cash_flow_lkr_bn": 11.0, "eps_lkr": 15.99, "dividend_per_share_lkr": 0.0},
+  "price_history": [
+    {"date": "2026-10-05", "close": 472.0, "volume": 310000}, {"date": "2026-10-06", "close": 476.5, "volume": 290000}, {"date": "2026-10-07", "close": 471.0, "volume": 340000}, {"date": "2026-10-08", "close": 480.0, "volume": 385000}, {"date": "2026-10-09", "close": 486.0, "volume": 420000},
+    {"date": "2026-10-12", "close": 482.5, "volume": 330000}, {"date": "2026-10-13", "close": 490.0, "volume": 410000}, {"date": "2026-10-14", "close": 495.5, "volume": 445000}, {"date": "2026-10-15", "close": 489.0, "volume": 370000}, {"date": "2026-10-16", "close": 492.0, "volume": 325000},
+    {"date": "2026-10-19", "close": 498.0, "volume": 395000}, {"date": "2026-10-20", "close": 504.0, "volume": 460000}, {"date": "2026-10-21", "close": 499.5, "volume": 350000}, {"date": "2026-10-22", "close": 506.0, "volume": 415000}, {"date": "2026-10-23", "close": 511.0, "volume": 430000},
+    {"date": "2026-10-26", "close": 505.0, "volume": 380000}, {"date": "2026-10-27", "close": 510.5, "volume": 360000}, {"date": "2026-10-28", "close": 516.0, "volume": 450000}, {"date": "2026-10-29", "close": 512.0, "volume": 345000}, {"date": "2026-10-30", "close": 519.0, "volume": 470000},
+    {"date": "2026-11-02", "close": 524.0, "volume": 490000}, {"date": "2026-11-03", "close": 518.5, "volume": 405000}, {"date": "2026-11-04", "close": 514.0, "volume": 425000}, {"date": "2026-11-05", "close": 520.0, "volume": 390000}, {"date": "2026-11-06", "close": 526.5, "volume": 440000},
+    {"date": "2026-11-09", "close": 522.0, "volume": 365000}, {"date": "2026-11-10", "close": 528.0, "volume": 415000}, {"date": "2026-11-11", "close": 533.0, "volume": 465000}, {"date": "2026-11-12", "close": 529.0, "volume": 375000}, {"date": "2026-11-13", "close": 525.0, "volume": 395000},
+    {"date": "2026-11-16", "close": 531.0, "volume": 420000}, {"date": "2026-11-17", "close": 527.5, "volume": 385000}, {"date": "2026-11-18", "close": 522.0, "volume": 430000}, {"date": "2026-11-19", "close": 529.0, "volume": 400000}, {"date": "2026-11-20", "close": 534.0, "volume": 455000},
+    {"date": "2026-11-23", "close": 530.5, "volume": 360000}, {"date": "2026-11-24", "close": 536.0, "volume": 440000}, {"date": "2026-11-25", "close": 540.5, "volume": 480000}, {"date": "2026-11-26", "close": 533.0, "volume": 410000}, {"date": "2026-11-27", "close": 529.5, "volume": 390000},
+    {"date": "2026-11-30", "close": 535.0, "volume": 425000}, {"date": "2026-12-01", "close": 538.5, "volume": 445000}, {"date": "2026-12-02", "close": 532.0, "volume": 395000}, {"date": "2026-12-03", "close": 528.0, "volume": 420000}, {"date": "2026-12-04", "close": 531.5, "volume": 370000},
+    {"date": "2026-12-07", "close": 535.0, "volume": 390000}, {"date": "2026-12-08", "close": 539.0, "volume": 435000}, {"date": "2026-12-09", "close": 536.5, "volume": 380000}, {"date": "2026-12-10", "close": 541.0, "volume": 465000}, {"date": "2026-12-11", "close": 544.5, "volume": 495000},
+    {"date": "2026-12-14", "close": 538.0, "volume": 410000}, {"date": "2026-12-15", "close": 534.0, "volume": 385000}, {"date": "2026-12-16", "close": 537.5, "volume": 405000}, {"date": "2026-12-17", "close": 540.0, "volume": 430000}, {"date": "2026-12-18", "close": 543.0, "volume": 450000},
+    {"date": "2026-12-21", "close": 536.5, "volume": 395000}, {"date": "2026-12-22", "close": 539.0, "volume": 415000}, {"date": "2026-12-23", "close": 537.0, "volume": 375000}, {"date": "2026-12-24", "close": 534.5, "volume": 340000}, {"date": "2026-12-29", "close": 542.0, "volume": 465000}
+  ],
+  "disclosures": [
+    {"id": "DISC-LOLC-1", "date": "2026-12-17", "category": "Financial Results", "title": "Q3 FY27 Consolidated Interim Statement", "summary": "Top-line reached LKR 81.6 Bn (+13.6% YoY) underpinned by African and Southeast Asian microfinance expansion; gross debt rose to LKR 662.0 Bn.", "url": "https://www.cse.lk/pages/company-profile/company-profile.component.html?symbol=LOLC.N0000"}
+  ],
+  "news": [
+    {"id": "NEWS-LOLC-1", "date": "2026-12-25", "source": "Lanka Business Online", "headline": "LOLC regional microfinance subsidiaries offset domestic margin softness", "summary": "Foreign-currency assets represent 58% of revenue, giving natural FX earnings diversification.", "preliminary_tone": 0.42},
+    {"id": "NEWS-LOLC-2", "date": "2026-12-14", "source": "EconomyNext", "headline": "High consolidated leverage draws institutional scrutiny ahead of bond maturities", "summary": "Debt-to-equity remains above 2.0x as holding-company borrowings finance overseas expansion.", "preliminary_tone": -0.52}
+  ],
+  "management_quotes": [
+    {"id": "Q-LOLC-1", "speaker": "Kapila Jayawardena", "role": "Group Managing Director", "source_doc": "Q3 FY27 Review", "quote": "Our regional portfolio delivered healthy double-digit consolidated revenue growth across core markets.", "topic": "Revenue", "claimed_direction": "positive", "target_metric_id": "METRIC_REV_YOY"},
+    {"id": "Q-LOLC-2", "speaker": "Group Finance Director", "role": "CFO", "source_doc": "Q3 FY27 Briefing", "quote": "Bottom-line profit margins widened sharply alongside strong operating leverage.", "topic": "Profitability", "claimed_direction": "positive", "target_metric_id": "METRIC_NET_MARGIN_DELTA"},
+    {"id": "Q-LOLC-3", "speaker": "Group Treasurer", "role": "Treasury", "source_doc": "Q3 FY27 Debt Note", "quote": "Balance sheet leverage has compressed to conservative levels with debt-to-equity well contained.", "topic": "Leverage", "claimed_direction": "positive", "target_metric_id": "METRIC_DE"}
+  ]
+}
